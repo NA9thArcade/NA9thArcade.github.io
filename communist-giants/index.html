@@ -132,7 +132,8 @@ blockquote{margin:8px 0 4px;background:#fdf3d6;color:var(--ink);border-radius:6p
 #screen.title{display:block}
 .tbox{min-height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:clamp(34px,4.5vh,60px) 16px 18px;text-shadow:0 4px 0 #1c1426,0 0 3px #1c1426}.tmenu{margin-top:auto!important}
 .title h1{font-size:clamp(56px,9.4vw,124px);line-height:.82;color:var(--cream)}.title .logo{font-family:"Jersey 10","Jersey 15",monospace;font-size:clamp(70px,9.3vw,140px);line-height:.78;margin:0;text-shadow:none;text-transform:uppercase;letter-spacing:.015em;filter:drop-shadow(3px 0 0 #1a0714) drop-shadow(-3px 0 0 #1a0714) drop-shadow(0 3px 0 #1a0714) drop-shadow(0 -3px 0 #1a0714) drop-shadow(0 6px 0 #5a0c1e)}.logo span{display:inline-block;padding:0 .06em;color:transparent;background:linear-gradient(#fff6cf 0 34%,#ffd24a 34% 47%,#ff8a3c 47% 59%,#e2352c 59% 72%,#a81428 72%);-webkit-background-clip:text;background-clip:text}.sub{margin-top:-4px;font-size:calc(24px*var(--k));color:var(--gold);line-height:1.2}
-.ver{position:absolute;left:14px;bottom:8px;margin:0;font-size:calc(17px*var(--k));line-height:1;color:#fff6dc;opacity:.85;text-shadow:0 2px 0 #1c1426}@media(max-width:820px){.ver{bottom:auto;top:22px}}.arcade{color:#c9d0ff;font-size:calc(17px*var(--k));padding:4px 10px}.arcade:hover{color:var(--gold)}.tmenu{display:flex;gap:14px;margin:8px 0}.tmenu .btn{font-size:calc(22px*var(--k));min-width:130px}.keys{font-size:calc(17px*var(--k));max-width:46em;line-height:1.2}
+.ver{position:absolute;left:14px;bottom:8px;display:flex;align-items:center;gap:10px;font-size:calc(17px*var(--k));line-height:1;color:#fff6dc;text-shadow:0 2px 0 #1c1426}.hbtn{background:#0f1238d9;border:2px solid #7f8be0;border-radius:6px;min-height:36px;padding:2px 10px 4px;font-size:calc(15px*var(--k));color:inherit}.hbtn:hover{background:#27318a;border-color:var(--line)}@media(max-width:1240px){.ver{bottom:auto;top:10px;min-height:44px}.hbtn{min-height:40px}}@media(max-width:560px){.ver{left:10px;top:8px;gap:8px}}
+.hist{width:min(700px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}.hist h2{font-size:calc(28px*var(--k));line-height:1.1;color:var(--gold)}.hist>.btn{align-self:center;flex:none}.vers{list-style:none;margin:0;padding:0 8px 0 0;overflow:auto;display:grid;gap:8px}.vers li{border-top:2px solid #4a58b8;padding-top:8px;font-size:calc(17px*var(--k));line-height:1.3}.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}.vh b{font-size:calc(20px*var(--k));color:#fff}.vh span{color:#c9d0ff;font-size:calc(15px*var(--k))}.vh em{font-style:normal;font-size:calc(14px*var(--k));background:var(--gold);color:var(--ink);border-radius:4px;padding:0 8px 1px}.arcade{color:#c9d0ff;font-size:calc(17px*var(--k));padding:4px 10px}.arcade:hover{color:var(--gold)}.tmenu{display:flex;gap:14px;margin:8px 0}.tmenu .btn{font-size:calc(22px*var(--k));min-width:130px}.keys{font-size:calc(17px*var(--k));max-width:46em;line-height:1.2}
 .prev{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:#0f1238;padding:10px;border-radius:8px;text-shadow:none;font-size:calc(16px*var(--k))}.prev .item{padding:4px 10px}
 #screen.paper{padding:clamp(12px,2.2vh,30px) clamp(10px,3vw,36px);user-select:text;-webkit-user-select:text}
 .sheet{width:min(960px,100%);margin:0 auto;background:#fdf3d6;color:var(--ink);border-radius:8px;padding:clamp(16px,2.4vh,30px) clamp(16px,3vw,36px);box-shadow:0 0 0 4px #7a4a1a,0 0 0 8px #1c1426;color-scheme:light}
@@ -175,7 +176,14 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='1.3',TEST=false;
+const VERSION='1.4',TEST=false;
+/* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
+const HISTORY=[
+ ['1.4','December 10, 2026','You can now read this update history from the title page.'],
+ ['1.3','December 10, 2026','A gear button opens the settings. If you walk into people twice, they step aside, so you cannot get stuck in a crowd.'],
+ ['1.2','December 10, 2026','Every battle has painted scenery behind the questions. The artwork has an old TV look, which you can turn off. Snow and rain no longer follow you as you walk.'],
+ ['1.1','December 10, 2026','The game got its current name. The people, places and bosses were redrawn in more detail. There are more things to find, two new items to use in battle, and planes to listen for in Berlin.'],
+ ['1.0','December 9, 2026','The first version: six levels, sixteen bosses, and one story to write at the end.']];
 /* LEVEL 1 OF 6: the easiest. Who, what and where, one idea at a time */
 const Q1 = {
  m1:{b:'mapmaker',t:'recall',q:'What was the Eastern Bloc?',o:['Communist countries in Eastern Europe that Moscow controlled','Western European countries that received American aid money','The part of Berlin that the United States and Britain controlled','Countries that refused to take a side in the Cold War'],why:'By 1948, Poland, Hungary, Czechoslovakia, Romania and Bulgaria all had Communist governments loyal to Moscow. They were also called satellite states.'},
@@ -1305,6 +1313,11 @@ function clothSign(host,parts){const cv=el('canvas');cv.setAttribute('aria-hidde
   for(let i=tail;i<N-tail;i++){const y=P*3+off(i),s=Math.cos(an(i)),edge=i==tail||i==N-tail-1;R(i,y-P,H+P*2,'#1a0714');if(edge)continue;R(i,y,H,s>.6?'#cc2a36':s>-.4?'#be2431':'#ab1c2a');R(i,y+P,P,s>-.4?'#ffd24a':'#e0a032');R(i,y+H-P*2,P,s>-.4?'#e09a2c':'#b87420');R(i,y+H-P,P,'#7d1020')}
   x.setTransform(1,0,0,1,0,0);x.drawImage(T,0,0)}}
 
+const history=async()=>{const from=document.activeElement;await modal('hist',(w,close)=>{const l=el('ol','vers');HISTORY.forEach(([n,d,x],i)=>{const a=el('li'),h=el('p','vh');h.append(el('b','','v'+n),el('span','',d));if(!i)h.append(el('em','',TEST?'In testing':'Current version'));a.append(h,el('p','',x));l.append(a)});
+  const out=e=>{if(e.type=='keydown'?e.key=='Escape':e.target.id=='modal'){e.preventDefault();done()}},done=()=>{removeEventListener('keydown',out,true);$('#modal').removeEventListener('click',out);close()};addEventListener('keydown',out,true);$('#modal').addEventListener('click',out);
+  w.setAttribute('aria-label','Update history');w.append(el('h2','','Update history'),l,btn('Close',done))});from?.focus?.()};
+/* the title stays up behind its own windows */
+const titleUp=()=>mode=='title'||(mode=='modal'&&document.body.dataset.mode=='title');
 function titleStage(){mode='title';setMode();tuneName='title';music('title');const s=$('#screen');s.className='title';s.hidden=false;s.replaceChildren();const c=el('div','tbox');const sv=migrate(read(KEY)),pv=false;
  const h1=el('h1','logo');const sg=el('p','sub');h1.append(el('span','','Communist'),' ',el('span','','Giants'));c.append(h1,sg);const m=el('div','tmenu');
  if(sv&&sv.area)m.append(btn(sv.stage=='done'?(sv.level==6&&sv.fin?'Read your story':`Level ${sv.level} results`):'Continue',()=>{startAudio();S=sv;resume()}));
@@ -1313,7 +1326,7 @@ function titleStage(){mode='title';setMode();tuneName='title';music('title');con
  if(top>1){const d=el('div','prev');d.append(el('span','','Start a level:'));for(let i=1;i<=top;i++)d.append(btn(`${i}. ${LEVELS[i].years}`,()=>{startAudio();S=sv||fresh();startLevel(i)},'item'));c.append(d)}
  c.append(el('p','keys','Move with the arrow keys or WASD. Press Enter or Space to talk. On a tablet, use the buttons on screen.'));
  const ar=el('a','arcade','Back to the arcade');ar.href='../';c.append(ar);
- s.append(c,el('p','ver','v'+VERSION+(TEST?' test':'')));c.querySelector('button').focus();sign=clothSign(sg,['China and the Soviet Union','1949–1991']);sign(0)}
+ const vr=el('div','ver');vr.append(el('span','','v'+VERSION+(TEST?' test':'')),btn('Update history',history,'hbtn'));s.append(c,vr);c.querySelector('button').focus();sign=clothSign(sg,['China and the Soviet Union','1949–1991']);sign(0)}
 async function resume(){$('#screen').hidden=true;if(S.stage=='order')return orderStage();if(S.stage=='write')return writeStage();if(S.stage=='done')return doneStage();mode='map';setMode();spawn();last=[S.x/T|0,(S.y-2)/T|0];music(A().tune);await card()}
 
 /* ---------- input ---------- */
@@ -1344,9 +1357,9 @@ $('#bboard').onclick=async e=>{e.currentTarget.blur();if(mode=='map'&&!busy){bus
 
 function loop(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;cx.setTransform(K2,0,0,K2,0,0);cx.imageSmoothingEnabled=false;update(dt);
  if(!(mode=='map'&&S.area=='berlin'))hushPlanes();
- if(mode=='title'||mode=='intro'||mode=='screen'){const b=IMG.bg.title,s=Math.max(W/560,H/310);const bx=(W-560*s)*.5,by=H-310*s;cx.drawImage(b,bx,by,560*s,310*s);
-  if(mode=='title'&&sign)sign(t);
-  if(mode=='title'&&!reduce)for(let i=0;i<15;i++){const u=((t/1000*(.018+i%4*.004)+i*.137)%1),px=bx+(590-u*620)*s,py=by+(70+(i*53)%130+Math.sin(u*14+i)*9+u*18)*s,w=(i%3==0?9:6)*s,h=w*1.25,f=Math.abs(Math.cos(t/900+i));cx.save();cx.translate(px,py);cx.rotate(Math.sin(t/1300+i*2)*.6);cx.scale(Math.max(.18,f),1);cx.fillStyle='#1c0c22';cx.fillRect(-w/2-1,-h/2-1,w+2,h+2);cx.fillStyle=f>.5?'#fbf2d8':'#d8c8a0';cx.fillRect(-w/2,-h/2,w,h);cx.fillStyle=['#3c68a0','#c8343a','#4f8a5a','#c08a2c','#6a4a9c'][i%5];cx.fillRect(-w/2+s,-h/2+s,w-2*s,h*.42);cx.fillStyle='#8a7448';cx.fillRect(-w/2+s,h*.12,w-2*s,Math.max(.6,s*.7));cx.fillRect(-w/2+s,h*.28,w-3*s,Math.max(.6,s*.7));cx.restore()}if(mode!='title'){cx.fillStyle='rgba(20,12,48,.45)';cx.fillRect(0,0,W,H)}}
+ if(titleUp()||mode=='intro'||mode=='screen'){const b=IMG.bg.title,s=Math.max(W/560,H/310);const bx=(W-560*s)*.5,by=H-310*s;cx.drawImage(b,bx,by,560*s,310*s);
+  if(titleUp()&&sign)sign(t);
+  if(titleUp()&&!reduce)for(let i=0;i<15;i++){const u=((t/1000*(.018+i%4*.004)+i*.137)%1),px=bx+(590-u*620)*s,py=by+(70+(i*53)%130+Math.sin(u*14+i)*9+u*18)*s,w=(i%3==0?9:6)*s,h=w*1.25,f=Math.abs(Math.cos(t/900+i));cx.save();cx.translate(px,py);cx.rotate(Math.sin(t/1300+i*2)*.6);cx.scale(Math.max(.18,f),1);cx.fillStyle='#1c0c22';cx.fillRect(-w/2-1,-h/2-1,w+2,h+2);cx.fillStyle=f>.5?'#fbf2d8':'#d8c8a0';cx.fillRect(-w/2,-h/2,w,h);cx.fillStyle=['#3c68a0','#c8343a','#4f8a5a','#c08a2c','#6a4a9c'][i%5];cx.fillRect(-w/2+s,-h/2+s,w-2*s,h*.42);cx.fillStyle='#8a7448';cx.fillRect(-w/2+s,h*.12,w-2*s,Math.max(.6,s*.7));cx.fillRect(-w/2+s,h*.28,w-3*s,Math.max(.6,s*.7));cx.restore()}if(!titleUp()){cx.fillStyle='rgba(20,12,48,.45)';cx.fillRect(0,0,W,H)}}
  else if(S.area&&(mode=='map'||(mode=='modal'&&!B)))drawMap(t);else if(B)drawBattle(t);else return requestAnimationFrame(loop);crtGlow();requestAnimationFrame(loop)}
 async function boot(d){optUI();await load();try{await Promise.race([Promise.all([document.fonts.load('20px "Jersey 10"'),document.fonts.load('20px "Jersey 15"')]),wait(1500)])}catch(e){}$('#loading').remove();if(location.protocol=='file:')window.__goal=()=>A().goal(),window.__g={get S(){return S},get mode(){return mode},get busy(){return busy},get B(){return B},get adv(){return adv},get dim(){return [W,H,K2]},can,keys:()=>keys,set:(x,y)=>{S.x=x;S.y=y}};
  if(d&&d.area){S=migrate(d);resize();titleStage.call;requestAnimationFrame(loop);resume()}else{titleStage();requestAnimationFrame(loop)}}
