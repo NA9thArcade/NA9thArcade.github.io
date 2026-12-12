@@ -191,9 +191,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='1.13',TEST=false;
+const VERSION='1.14',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['1.14','December 11, 2026','Journeys have sound: propeller planes drone, jets roar, steam trains chuff and whistle, diesels rumble, and every train clicks along the rails.'],
  ['1.13','December 11, 2026','Twice as many questions, so a second playthrough brings new ones. Questions now come in three levels of difficulty, shown by dots: answer several right in a row and harder ones arrive; miss one and they ease off.'],
  ['1.12','December 11, 2026','A combo meter in battle: three right answers in a row unlock an Insight attack. A scorecard at the end of the game. And new, darker music for hard times in the Soviet Union and China.'],
  ['1.11','December 11, 2026','Journeys take a little longer: the map starts close, pulls back to show the whole route, and closes in again as you arrive.'],
@@ -1478,7 +1479,7 @@ async function act(){if(mode!='map'||busy)return;const e=near();if(!e)return;bus
  if(e.say){e.n=0;e.gap=9;const ox=S.x-e.fx,oy=S.y-e.fy;if(!e.s.startsWith('khr')||S.area!='hall'){e.d=Math.abs(ox)>Math.abs(oy)?'side':(oy>0?'down':'up');e.flip=ox<0}await e.say()}
  else if(e.look)await say([0,e.look]);
  else if(S.flags[e.id])await say([0,'You have already looked in here.']);
- else{S.flags[e.id]=1;const [k,n,txt,im]=e.loot;sfx(k=='none'?'talk':'heal');if(k=='food')S.food.push(n);else if(k!='none')S[k]++;await say([n,txt,'it_'+im],...(KIND[k]&&!S.told?.[k]?[[n,KIND[k],'it_'+im]]:[]));(S.told??={})[k]=1}
+ else{S.flags[e.id]=1;const [k,n,txt,im]=e.loot;sfx(k=='none'?'talk':'heal');if(k=='food')S.food.push(n);else if(k!='none')S[k]++;await say([n,txt,'it_'+im],...(VKIND[k]&&!S.told?.[k]?[[n,VKIND[k],'it_'+im]]:[]));(S.told??={})[k]=1}
  save();busy=false;hudUpdate()}
 async function enter(a,pos){S.area=a;const p=pos||A().start;S.x=p[0]*T+8;S.y=p[1]*T+12;S.dir='up';last=[p[0],p[1]];mode='map';setMode();spawn();parts=[];music(A().tune);save()}
 async function go(a){await fade(1);const flew=await fly(a);await enter(a);if(!flew)await card();await fade(0)}
@@ -1487,6 +1488,35 @@ async function go(a){await fade(1);const flew=await fly(a);await enter(a);if(!fl
 const PLACE={berlin:'berlin',berlin89:'berlin',village:'village',village58:'village',village60:'village',village78:'village',village79:'village',beijing:'beijing',school:'beijing',xidan:'beijing',square89:'beijing',avenue:'beijing',plant:'plant',ussuri:'ussuri',moscow:'moscow',hall:'moscow',ministry:'moscow',moscow88:'moscow',whitehouse:'moscow',kremlin91:'moscow',warsaw:'warsaw',warsaw81:'warsaw',budapest:'budapest',prague:'prague',pripyat:'pripyat',shenzhen:'shenzhen',shenzhen92:'shenzhen',vilnius:'vilnius'};
 let TR=null,lastPlace=null;
 /* the plane or train for each journey, by where it ends (research in CHANGELOG.md, v1.11). Within one country the historian goes by train */
+/* the sound of each journey (v1.14), all made here: propeller airliners drone with the beat of their blades, jets roar and whine, steam engines chuff faster as they gather speed,
+   diesels rumble, electrics hum, and every train clicks over the rail joints. Trains sound a whistle or horn as they leave. Engines open up on departure and ease off on arrival */
+const VKIND={il12:'prop',il14:'prop',tu104:'jet',tu134:'jet',tu154:'jet',il62:'jet',sl6:'steam',rm:'steam',df4:'diesel',tep60:'diesel',chs4t:'electric',chs7:'electric'};
+let RD=null;
+function noiseBuf(){if(noiseBuf.b&&noiseBuf.b.sampleRate==AC.sampleRate)return noiseBuf.b;const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;return noiseBuf.b=b}
+function rideStart(v){rideStop(true);const k=VKIND[v];if(!AC||!opts.sound||!k)return;const out=AC.createGain();out.gain.value=0;out.connect(master);const R=RD={k,out,src:[],chuff:0,clack:0,left:false,n:0};
+ const osc=(type,f,g,to)=>{const o=AC.createOscillator(),q=AC.createGain();o.type=type;o.frequency.value=f;q.gain.value=g;o.connect(q).connect(to);o.start();R.src.push(o);return o},
+  noise=(to,g)=>{const n=AC.createBufferSource(),q=AC.createGain();n.buffer=noiseBuf();n.loop=true;n.loopStart=Math.random();q.gain.value=g;n.connect(q).connect(to);n.start();R.src.push(n)},
+  filt=(type,f,Q=.7)=>{const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;return b};
+ R.f=filt('lowpass',400);
+ if(k=='prop'){const beat=AC.createGain();beat.gain.value=.7;R.lfo=osc('sine',14,.3,beat.gain);R.f.connect(beat).connect(out);R.o=[[osc('sawtooth',62,.5,R.f),62],[osc('sawtooth',63.3,.45,R.f),63.3],[osc('sawtooth',124,.18,R.f),124]];noise(R.f,.3)}
+ else if(k=='jet'){R.f.connect(out);noise(R.f,1.1);const w=AC.createGain();w.gain.value=.02;w.connect(out);R.wg=w;R.o=[[osc('sine',1500,1,w),1500],[osc('sine',3020,.4,w),3020]]}
+ else{R.f.connect(out);const rails=filt('lowpass',260);rails.connect(out);noise(rails,.25);
+  if(k=='diesel')R.o=[[osc('sawtooth',36,.6,R.f),36],[osc('sawtooth',72,.3,R.f),72],[osc('square',54,.15,R.f),54]];
+  else if(k=='electric'){const w=AC.createGain();w.gain.value=.03;w.connect(out);R.wg=w;R.o=[[osc('triangle',160,1,w),160],[osc('sine',320,.5,w),320]];noise(R.f,.2)}
+  else noise(R.f,.5)}}
+/* one puff of steam, one click of a wheel over a joint, and a whistle or horn */
+function burst(at,dur,f,Q,g){const R=RD,n=AC.createBufferSource(),b=AC.createBiquadFilter(),q=AC.createGain();n.buffer=noiseBuf();n.loopStart=0;b.type='bandpass';b.frequency.value=f;b.Q.value=Q;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(g,at+.012);q.gain.exponentialRampToValueAtTime(.001,at+dur);n.connect(b).connect(q).connect(R.out);n.start(at,Math.random()*1.5,dur+.05)}
+function signal(at){const R=RD,steam=R.k=='steam',q=AC.createGain(),b=AC.createBiquadFilter();b.type='lowpass';b.frequency.value=steam?2400:1500;q.gain.setValueAtTime(0,at);q.gain.linearRampToValueAtTime(steam?.1:.11,at+.06);q.gain.setValueAtTime(steam?.1:.11,at+(steam?.75:.6));q.gain.linearRampToValueAtTime(0,at+(steam?1:.8));q.connect(b).connect(master);
+ for(const f of steam?[523,659,784]:[311,392]){const o=AC.createOscillator();o.type=steam?'triangle':'sawtooth';o.frequency.value=f;o.connect(q);o.start(at);o.stop(at+1.1)}}
+/* each frame of the journey: spd is how fast the vehicle is going (0 to 1); going says whether it has left */
+function ride(spd,going){const R=RD;if(!R)return;if(!AC||!opts.sound){rideStop(true);return}const t=AC.currentTime,set=(p,v)=>p.setTargetAtTime(v,t,.12),train=!['prop','jet'].includes(R.k);
+ if(going&&!R.left){R.left=true;if(train)signal(t+.02)}
+ if(++R.n%3==0){const lvl=R.k=='prop'?.3+.7*spd:R.k=='jet'?.35+.65*spd:R.k=='electric'?.15+.85*spd:.3+.7*spd;set(R.out.gain,.3*lvl);
+  for(const [o,f] of R.o||[])set(o.frequency,f*(1+(R.k=='jet'?.9:R.k=='electric'?2.4:.55)*spd));
+  set(R.f.frequency,R.k=='prop'?320+620*spd:R.k=='jet'?280+1500*spd:R.k=='diesel'?180+280*spd:300+500*spd);if(R.lfo)set(R.lfo.frequency,12+9*spd);if(R.wg)set(R.wg.gain,(R.k=='jet'?.012+.02*spd:.04+.14*spd))}
+ if(R.k=='steam'){if(R.chuff<t)R.chuff=t+.05;while(R.chuff<t+.25){const r=.7+5.3*spd;burst(R.chuff,Math.min(.22,.5/r),650+500*spd,1.1,2.4);R.chuff+=1/r}}
+ if(train&&spd>.08){if(R.clack<t)R.clack=t+.1;while(R.clack<t+.25){burst(R.clack,.05,2600,2.5,.7);burst(R.clack+.11,.05,2400,2.5,.6);R.clack+=Math.max(.42,1.6/(spd+.05))}}else R.clack=0}
+function rideStop(now){const R=RD;if(!R)return;RD=null;if(!AC)return;const t=AC.currentTime,end=t+(now?.05:.7);R.out.gain.cancelScheduledValues(t);R.out.gain.setValueAtTime(R.out.gain.value,t);R.out.gain.linearRampToValueAtTime(0,end);for(const o of R.src)try{o.stop(end+.05)}catch(e){}setTimeout(()=>R.out.disconnect(),(end-t)*1000+200)}
 const LEG={beijing:'sl6',plant:'rm',school:'rm',ussuri:'rm',xidan:'rm',shenzhen:'df4',square89:'df4',pripyat:'chs4t',moscow88:'chs7',whitehouse:'tep60',warsaw81:'tu134'};
 const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'],SEASON={spring:3,summer:6,autumn:9,winter:0};
 function yearOf(a){const c=(AREAS[a].card||[])[1]||'',m=/\b(19\d\d)\b/.exec(c);if(!m)return null;const t=c.toLowerCase();let mo=MONTHS.findIndex(x=>t.includes(x)),d=/\b(\d{1,2}),/.exec(c);if(mo<0){for(const k in SEASON)if(t.includes(k))mo=SEASON[k]}
@@ -1503,7 +1533,7 @@ async function fly(a){const to=PLACE[a],from=PLACE[S.area]||lastPlace;lastPlace=
  else if(A0){const lift=Math.min(70,Math.hypot(A1[0]-A0[0],A1[1]-A0[1])*.22),m=[(A0[0]+A1[0])/2,(A0[1]+A1[1])/2-lift];path=[];for(let i=0;i<=40;i++){const u=i/40;path.push([(1-u)*(1-u)*A0[0]+2*u*(1-u)*m[0]+u*u*A1[0],(1-u)*(1-u)*A0[1]+2*u*(1-u)*m[1]+u*u*A1[1]])}}
  const L=[0];if(path)for(let i=1;i<path.length;i++)L.push(L[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));const len=L[L.length-1]||0,train=V&&V[0]=='train';
  let er=T.eras[0][1];for(const [s,k] of T.eras)if(s<=y)er=k;
- const card=AREAS[a].card||['',''];mode='travel';setMode();music('');TR={night:!!AREAS[a].night||/night|after dark|dusk|before dawn|p\.m\./i.test(card[1]),a:A0,b:A1,t:0,hold:1,fly:A0?(train?Math.max(3.4,Math.min(5.2,3.2+len/260)):Math.max(3.2,Math.min(5,3+len/350))):0,stay:1.7,...frame(path||[A1],IMG.travel),card:c,y,er,v,V,path,L,len,train,puffs:[]};sfx(train?'page':'warp');await fade(0);await new Promise(r=>TR.end=r);await fade(1);$('#cardmsg').replaceChildren();$('#cardmsg').classList.remove('onmap');TR=null;return true}
+ const card=AREAS[a].card||['',''];mode='travel';setMode();music('');TR={night:!!AREAS[a].night||/night|after dark|dusk|before dawn|p\.m\./i.test(card[1]),a:A0,b:A1,t:0,hold:1,fly:A0?(train?Math.max(3.4,Math.min(5.2,3.2+len/260)):Math.max(3.2,Math.min(5,3+len/350))):0,stay:1.7,...frame(path||[A1],IMG.travel),card:c,y,er,v,V,path,L,len,train,puffs:[]};sfx(train?'page':'warp');if(v)rideStart(v);await fade(0);await new Promise(r=>TR.end=r);rideStop();await fade(1);$('#cardmsg').replaceChildren();$('#cardmsg').classList.remove('onmap');TR=null;return true}
 /* the point a distance s along the route, and its heading */
 function along(T,s){const P=T.path,L=T.L;s=Math.max(0,Math.min(T.len,s));let i=1;while(i<P.length-1&&L[i]<s)i++;const a=P[i-1],b=P[i],u=(s-L[i-1])/((L[i]-L[i-1])||1);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]}
 const TSHADE={};function planeImg(k,dark){const key=k+(dark?'d':'');if(TSHADE[key])return TSHADE[key];const q=ART.travel.ppos[k],v=document.createElement('canvas');v.width=q[2];v.height=q[3];const g=v.getContext('2d');g.drawImage(IMG.tplanes,q[0],q[1],q[2],q[3],0,0,q[2],q[3]);if(dark){g.globalCompositeOperation='source-in';g.fillStyle='rgba(8,14,40,.42)';g.fillRect(0,0,q[2],q[3])}return TSHADE[key]=v}
@@ -1513,6 +1543,7 @@ function drawTravel(t,dt=1/60){const T=TR,im=IMG.travel,A=ART.travel;if(!T)retur
   sm=x=>x*x*(3-2*x),k=T.fly?(u<.35?sm(u/.35):u>.65?sm((1-u)/.35):1):0,z=T.zin+(T.zo-T.zin)*k,
   cl=(v,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,v)),mx=(W/2-34)/z,my=(H*.45-40)/z,fx=cl(cl(p[0]+(T.mid[0]-p[0])*k,p[0]-mx,p[0]+mx),W/2/z,im.width-W/2/z),fy=cl(cl(p[1]+(T.mid[1]-p[1])*k,p[1]-my,p[1]+my),H*.55/z,im.height-H*.45/z),pz=Math.max(z,.75),
   X=x=>Math.round(((x-fx)*z+W/2)*K2)/K2,Y=y=>Math.round(((y-fy)*z+H*.55)*K2)/K2,y=T.y;
+ if(RD)ride(T.fly&&u>0&&u<1?Math.min(1,u/ac,(1-u)/ac):0,T.t>T.hold);
  cx.fillStyle='#1f4aa8';cx.fillRect(0,0,W,H);cx.drawImage(im,X(0),Y(0),im.width*z,im.height*z);const ov=IMG.tover[T.er];if(ov)cx.drawImage(ov,X(0),Y(0),im.width*z,im.height*z);
  const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h)},txt=(s,x,y,c,f='400 11px',al='center',lw=3)=>{cx.font=f+' "Jersey 10",monospace';cx.textAlign=al;cx.textBaseline='middle';cx.lineWidth=lw;cx.lineJoin='round';cx.strokeStyle='#10204a';cx.strokeText(s,x,y);cx.fillStyle=c;cx.fillText(s,x,y)},vis=(x,y,m=40)=>x>-m&&x<W+m&&y>-m&&y<H+m;
  /* names as they were that year. They are placed once for the journey: the two places first, then countries, cities, and republics, and a name that would cover another is left out */
