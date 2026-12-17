@@ -191,9 +191,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='2.2.1',TEST=false;
+const VERSION='2.2.2',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['2.2.2','December 17, 2026','Credits for the Four Question Method, which shapes the game’s questions, Storyboard and final writing.'],
  ['2.2.1','December 17, 2026','Cleaner pictures for five bosses.'],
  ['2.2','December 16, 2026','More ways to design your historian: a bald head, facial hair, and black glasses.'],
  ['2.1.2','December 16, 2026','A fix to one boss\'s picture.'],
@@ -1890,7 +1891,7 @@ function doneStage(fresh6,send){music(S.level==6?'archive':'title');sfx('win');s
  if(end||ms.length)r.append(btn(end?'Copy my story and review list':'Copy my review list',async()=>{try{await navigator.clipboard.writeText(text);msg.textContent='Copied.'}catch(e){const t=el('textarea');t.value=text;t.rows=10;t.readOnly=true;msg.textContent='Select the text below and copy it.';msg.after(t);t.select()}}));
  if(end)r.append(btn('Edit my story',()=>{S.stage='write';save();writeStage()},'item'));r.append(btn('Back to the title',()=>titleStage(),'item'));if(end)w.append(r,msg);
  if(ms.length){const u=el('dl','rev');ms.forEach(k=>u.append(el('dt','',ques(k)),el('dd','',ans(k))));if(end){const x=el('details','boxd');x.append(el('summary','',`Review these before the test (${ms.length})`),u);w.append(x)}else w.append(el('h2','','Review these before the test'),u)}
- if(end){const x=el('details','boxd'),u=el('dl','rev');x.append(el('summary','','What was real?'),u);REAL.forEach(a=>u.append(el('dt','',a[0]),el('dd','',a[1])));w.append(x)}
+ if(end){const x=el('details','boxd'),u=el('dl','rev');x.append(el('summary','','What was real?'),u);REAL.forEach(a=>u.append(el('dt','',a[0]),el('dd','',a[1])));w.append(x,el('p','hint2','The Four Questions, the Storyboard and this final writing follow the Four Question Method (4QM) of 4QM Teaching, from Jonathan Bassett and Gary Shiffman’s book From Story to Judgment.'))}   /* credit (Scott, 2026-12-17) */
  if(!end)w.append(r,msg);const kr=keepRow();if(kr)w.append(el('h2','','Keepsakes'),kr);s.append(w)})}
 
 /* ---------- title ---------- */
