@@ -193,9 +193,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='2.3',TEST=false;
+const VERSION='2.3.1',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['2.3.1','December 18, 2026','On an iPad, the sound comes back after you unlock the screen and tap.'],
  ['2.3','December 18, 2026','Choose your teacher when you start a new game. You get your teacher’s questions, and your final writing goes to your teacher.'],
  ['2.2.2','December 17, 2026','Credits for the Four Question Method, which shapes the game’s questions, Storyboard and final writing.'],
  ['2.2.1','December 17, 2026','Cleaner pictures for five bosses.'],
@@ -1184,8 +1185,14 @@ function music(n){tuneName=n;clearInterval(timer);timer=null;if(!AC||!opts.sound
   t+=bar});
  const len=t;t=0;for(const m of mel.split(' ')){const [p,d]=m.split(':');if(p!='-'){const f=hz(p);ev.push([t,0,f,d*b*.95,'square',.075*k,o.slide&&d>=1?f*.89:0])}t+=d*b}
  ev.sort((a,c)=>a[0]-c[0]);let base=AC.currentTime+.08,i=0;timer=setInterval(()=>{const lim=AC.currentTime+.35;for(let q=0;q<120;q++){if(i>=ev.length){i=0;base+=len}const e=ev[i];if(base+e[0]>lim)break;if(base+e[0]>AC.currentTime-.05){const at=Math.max(base+e[0],AC.currentTime);if(e[1]=='hum')hum(e[2],at,e[3],e[5]);else if(e[1]=='bell')bell(e[2],at,e[5]);else if(e[1]=='gong')gong(e[2],at,e[5]);else if(e[1]=='block')block(at,e[5]);else tone(e[2],at,e[3],e[4],e[5],0,e[6])}i++}},90)}
-function startAudio(){if(!opts.sound)return;if(AC){if(AC.state!='running')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=1;master.connect(lim).connect(AC.destination);if(AC.state!='running')AC.resume()}catch(e){AC=null;return}music(tuneName)}
-document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+/* Safari on an iPad or iPhone can wake from a locked screen with a sound engine that says it is running but stays silent until the
+   page is reloaded (Scott, 2026-12-18). So on those devices the first tap or key after the page comes back builds a fresh engine and
+   starts the music again; anywhere, so does an engine that is plainly stopped ('interrupted', 'closed'). */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);let away=false;
+function dropAudio(){clearInterval(timer);timer=null;RD=null;drone.on=null;noiseBuf.b=null;const old=AC;AC=null;master=null;try{old&&old.close()}catch(e){}}
+function startAudio(){if(!opts.sound)return;if(AC){const st=AC.state;if((away&&IOS)||st=='interrupted'||st=='closed')dropAudio();else{away=false;if(st!='running')AC.resume();return}}away=false;try{AC=new (window.AudioContext||window.webkitAudioContext)();const lim=AC.createDynamicsCompressor();master=AC.createGain();master.gain.value=1;master.connect(lim).connect(AC.destination);if(AC.state!='running')AC.resume()}catch(e){AC=null;return}music(tuneName)}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){away=true;AC.suspend()}else AC.resume()});
+addEventListener('pagehide',()=>{away=true});addEventListener('pageshow',ev=>{if(ev.persisted)away=true});
 /* the planes over Berlin: four propeller engines, far away. Louder and a little higher as one comes closer, lower as it leaves */
 function drone(){if(drone.tick=((drone.tick||0)+1)%6)return;const n=drone.n||0,dx=drone.dx||0;drone.n=0;drone.loud=1;if(!AC||!opts.sound)return;if(!drone.on){const g=AC.createGain(),lp=AC.createBiquadFilter(),pan=AC.createStereoPanner?AC.createStereoPanner():null;g.gain.value=0;lp.type='lowpass';lp.frequency.value=420;lp.Q.value=.6;
   const os=[[86,.5],[88.3,.5],[171,.28],[129.4,.22]].map(([f,v])=>{const o=AC.createOscillator(),q=AC.createGain();o.type='sawtooth';o.frequency.value=f;q.gain.value=v;o.connect(q).connect(lp);o.start();return [o,f]});
@@ -2030,7 +2037,7 @@ function loop(t){if(slideH)resize();const dt=Math.min(.05,(t-t0)/1000);t0=t;if(S
   if(titleUp()&&sign)sign(t);
   if(titleUp()&&!reduce)for(let i=0;i<15;i++){const u=((t/1000*(.018+i%4*.004)+i*.137)%1),px=bx+(590-u*620)*s,py=by+(70+(i*53)%130+Math.sin(u*14+i)*9+u*18)*s,w=(i%3==0?9:6)*s,h=w*1.25,f=Math.abs(Math.cos(t/900+i));cx.save();cx.translate(px,py);cx.rotate(Math.sin(t/1300+i*2)*.6);cx.scale(Math.max(.18,f),1);cx.fillStyle='#1c0c22';cx.fillRect(-w/2-1,-h/2-1,w+2,h+2);cx.fillStyle=f>.5?'#fbf2d8':'#d8c8a0';cx.fillRect(-w/2,-h/2,w,h);cx.fillStyle=['#3c68a0','#c8343a','#4f8a5a','#c08a2c','#6a4a9c'][i%5];cx.fillRect(-w/2+s,-h/2+s,w-2*s,h*.42);cx.fillStyle='#8a7448';cx.fillRect(-w/2+s,h*.12,w-2*s,Math.max(.6,s*.7));cx.fillRect(-w/2+s,h*.28,w-3*s,Math.max(.6,s*.7));cx.restore()}if(!titleUp()){cx.fillStyle='rgba(20,12,48,.45)';cx.fillRect(0,0,W,H)}}
  else if(mode=='travel')drawTravel(t,Math.min(.05,(t-(drawTravel.t||t))/1000)||1/60),drawTravel.t=t;else if(S.area&&(mode=='map'||(mode=='modal'&&!B)))drawMap(t);else if(B)drawBattle(t);else return requestAnimationFrame(loop);crtGlow();requestAnimationFrame(loop)}
-async function boot(d){optUI();await load();try{await Promise.race([Promise.all([document.fonts.load('20px "Jersey 10"'),document.fonts.load('20px "Jersey 15"')]),wait(1500)])}catch(e){}$('#loading').remove();if(location.protocol=='file:')window.__goal=()=>A().goal(),window.__g={get S(){return S},get mode(){return mode},get busy(){return busy},get B(){return B},get adv(){return adv},get dim(){return [W,H,K2]},can,keys:()=>keys,set:(x,y)=>{S.x=x;S.y=y},go:a=>go(a),get TR(){return TR},get Q(){return Q},done:()=>doneStage()};
+async function boot(d){optUI();await load();try{await Promise.race([Promise.all([document.fonts.load('20px "Jersey 10"'),document.fonts.load('20px "Jersey 15"')]),wait(1500)])}catch(e){}$('#loading').remove();if(location.protocol=='file:')window.__goal=()=>A().goal(),window.__g={get S(){return S},get mode(){return mode},get busy(){return busy},get B(){return B},get adv(){return adv},get dim(){return [W,H,K2]},can,keys:()=>keys,set:(x,y)=>{S.x=x;S.y=y},go:a=>go(a),get TR(){return TR},get Q(){return Q},get AC(){return AC},get playing(){return !!timer},done:()=>doneStage()};
  if(d&&d.area){S=migrate(d);useSet(S.set);wearLook(S.look);resize();titleStage.call;requestAnimationFrame(loop);resume()}else{titleStage();requestAnimationFrame(loop)}}
 try{window.claude?.hot?.snapshot(()=>S)}catch(e){}
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);

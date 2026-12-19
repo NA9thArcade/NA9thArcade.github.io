@@ -91,7 +91,10 @@ function tone(f,t,d,type,v,slide,from){const o=AC.createOscillator(),g=AC.create
 let AC=null,master=null,timer=null,now=null,on=false;try{on=localStorage.getItem('na-arcade-music')=='1'}catch(e){}
 const snd=document.getElementById('snd'),cabs=[...document.querySelectorAll('.cab[data-game]')];
 function show(){snd.setAttribute('aria-pressed',on);snd.textContent=on?'♪ Sound: on':'♪ Sound: off';cabs.forEach(c=>c.classList.toggle('sel',c.dataset.game==now));document.body.classList.toggle('playing',on&&!!timer)}
-function wake(){if(!on)return;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.createDynamicsCompressor()).connect(AC.destination)}if(AC.state!='running')AC.resume()}catch(e){AC=null;return}if(!timer)play()}
+/* Safari on an iPad or iPhone can wake from a locked screen with silent sound until a reload (2026-12-18): there, the first tap after
+   the page comes back builds fresh sound, as does sound that is plainly stopped anywhere */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);let away=false;
+function wake(){if(!on)return;try{if(AC&&((away&&IOS)||AC.state=='interrupted'||AC.state=='closed')){clearInterval(timer);timer=null;const old=AC;AC=null;master=null;try{old.close()}catch(e){}}away=false;if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.7;master.connect(AC.createDynamicsCompressor()).connect(AC.destination)}if(AC.state!='running')AC.resume()}catch(e){AC=null;return}if(!timer)play()}
 function quiet(){clearInterval(timer);timer=null;if(AC&&master){const t=AC.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(0,t+.25)}show()}
 function play(){clearInterval(timer);timer=null;if(!AC||!on||!THEMES[now])return show();const t0=AC.currentTime;master.gain.cancelScheduledValues(t0);master.gain.setValueAtTime(.7,t0);
  const [bpm,bb,chords,mel]=THEMES[now],b=60/bpm,ev=[];let t=0;
@@ -103,7 +106,8 @@ now=cabs[0]?.dataset.game||null;
 for(const c of cabs){c.addEventListener('mouseenter',()=>pick(c));c.addEventListener('focus',()=>pick(c))}
 snd.onclick=()=>{on=!on;try{localStorage.setItem('na-arcade-music',on?'1':'0')}catch(e){}if(on)wake();else quiet();show()};
 for(const k of ['pointerdown','touchend','keydown'])addEventListener(k,e=>{if(e.target!=snd)wake()},true);
-document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){away=true;AC.suspend()}else AC.resume()});
+addEventListener('pagehide',()=>{away=true});addEventListener('pageshow',e=>{if(e.persisted)away=true});
 show();
 </script>
 <footer>You do not need an account. Nothing leaves your device unless you choose to email it: your save code to yourself, or your final writing to your teacher.</footer>
