@@ -38,7 +38,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #mask,#glass,#glow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000}#mask{mix-blend-mode:overlay;image-rendering:pixelated}#glass{z-index:2147483001}#glow{z-index:2147482999;background:#fff;animation:tvon .45s ease-out both}
 @keyframes tvon{0%{transform:scale(.2,.004);opacity:1}35%{transform:scale(1,.006);opacity:1}100%{transform:none;opacity:0}}
 body:not(.crt) :is(#crt,#mask,#glass,#glow){display:none}
-body.crt #hud{inset:16px 18px auto}body.crt .ver{left:26px;bottom:18px}
+body.crt #hud{inset:16px 18px auto}@media(min-width:1241px){body.crt .ver{left:26px;bottom:18px}}@media(max-width:1240px){body.crt .ver{left:26px;top:max(20px,env(safe-area-inset-top))}}
 body.crt{background:#000;text-shadow:.045em 0 .02em #ff304055,-.045em 0 .02em #3070ff55,0 0 .32em color-mix(in srgb,currentColor 50%,transparent)}
 .win,#dialog,#quest,.bar{background:linear-gradient(var(--w1,#27318a),var(--w2,var(--in2)));border:3px solid var(--line);border-radius:8px;box-shadow:0 0 0 3px #1c1426,inset 0 0 0 2px var(--w3,#4a58b8)}
 .btn{background:var(--gold);color:var(--ink);border:0;border-radius:6px;box-shadow:0 0 0 3px #1c1426,inset 0 -4px 0 #d8901c;padding:10px 22px 13px;font-weight:700;min-height:48px}
