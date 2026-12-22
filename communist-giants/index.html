@@ -158,7 +158,7 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
 .mailbox{background:#fffdf6;border:3px solid #2f7f86;border-radius:6px;padding:12px 20px 16px;margin:0 0 18px;font-size:calc(18px*var(--k))}.mailbox h2{margin:0 0 4px;color:#14505a}.mailbox .orow{margin-top:10px}.mailbox .orow:empty{display:none}.mailbox a{display:inline-flex;align-items:center;text-decoration:none}.mailbox.sent{border-color:#2f8452}.mailbox.sent h2{color:#14603a}.mailbox.failed{border-color:#b8301f}.mailbox.failed h2{color:#8a1f14}.count{margin:12px 0;color:#6b4a2a}.story{background:#fffdf6;border:3px solid #b98a4a;border-radius:6px;padding:14px 20px 18px;margin-bottom:18px;font-size:calc(19px*var(--k))}.story p+p{margin-top:.6em}.by{color:#8a4a12}.copied{margin:10px 0;font-weight:700;color:#14603a}.score{font-size:calc(19px*var(--k));margin:8px 0 18px}
 .rev{margin:0}.rev dt{font-weight:700;margin-top:12px}.rev dd{margin:2px 0 0;padding-left:16px}
 #wait{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#1c1638;color:#fff6d0;border:2px solid #ffd24a;padding:8px 16px;font-size:calc(18px*var(--k))}#wait[hidden]{display:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#14102a;z-index:20;font-size:calc(22px*var(--k))}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}.dived #loading{background:#14102a url(pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}.dived #loading span{animation:arrive .5s 2.5s both;background:#14102ad0;padding:6px 16px;border-radius:8px}.dived #screen.title{animation:arrive .6s .1s both}@keyframes arrive{from{opacity:0}}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#14102a;z-index:20;font-size:calc(22px*var(--k))}
 @media(max-width:760px){.cmds{grid-template-columns:1fr 1fr;gap:9px}.cmd{min-height:74px;padding:8px 12px}.cmd b{font-size:calc(21px*var(--k))}.wide{grid-template-columns:1fr}.sheet .order{grid-template-columns:1fr 1fr}.slots{grid-template-columns:1fr 1fr}#text{font-size:calc(18px*var(--k))}}
 @media(max-width:700px){.intro{grid-template-columns:1fr;gap:10px}}
 @media(max-width:560px){html,body{font-size:calc(16px*var(--k))}#tools{gap:6px}#tools button{padding:4px 9px}.opts,.opts.three,.order,.sheet .order{grid-template-columns:1fr}.opt,.ocard{min-height:48px;font-size:calc(16px*var(--k));padding:6px 10px}.sheet .ocard .pic{flex:0 0 96px}.sheet .ocard span{flex:1}p.q,blockquote p{font-size:calc(17px*var(--k))}.fb{grid-template-columns:1fr}.fb .btn{grid-column:1;grid-row:auto;margin-top:8px}#bhead{gap:8px;padding:8px 10px 0}.bar{font-size:calc(14px*var(--k));padding:4px 8px 6px}#quest{font-size:calc(15px*var(--k));max-width:54%}#tools button{font-size:calc(14px*var(--k));padding:3px 8px}#hud{inset:8px 8px auto}#face{width:63px;height:56px}#dialog{padding:12px 14px;column-gap:12px;min-height:120px}.slots{gap:10px}.slots li{font-size:calc(15px*var(--k))}}
@@ -215,7 +215,8 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
 <div id="modal" hidden></div>
 <div id="fade"></div><div id="cardmsg"></div>
 <div id="live" aria-live="polite"></div>
-<div id="loading">Loading the Storyboard…</div>
+<div id="loading"><span>Loading the Storyboard…</span></div>
+<script>addEventListener('pagereveal',e=>{for(const q of ['ready','finished'])e.viewTransition?.[q].catch(()=>{})});try{const t=+sessionStorage.getItem('na-dive');sessionStorage.removeItem('na-dive');if(Date.now()-t<2e4){const c=document.documentElement.classList;c.add('dived');addEventListener('load',()=>setTimeout(()=>c.remove('dived'),4000))}}catch(e){}</script>
 <div id="wait" role="status" hidden></div>
 <div id="glow" aria-hidden="true" hidden></div><div id="mask" aria-hidden="true"></div><canvas id="glass" width="1" height="1" aria-hidden="true"></canvas>
 <script>{
@@ -224,9 +225,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='3.4.3',TEST=false;
+const VERSION='3.4.4',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['3.4.4','December 22, 2026','Pressing Play in the arcade takes you into the machine’s screen, where the game begins.'],
  ['3.4.3','December 22, 2026','The title picture keeps its light while the Keeper speaks. The arcade’s home page has a new room and new machines.'],
  ['3.4.2','December 22, 2026','Small text in battles is larger and clearer, above all the line that says who a source is by.'],
  ['3.4.1','December 22, 2026','When a level opens, the view glides in from the title picture, and your historian no longer stands behind the Keeper’s words. The Black Pencil’s bars hide their words again.'],

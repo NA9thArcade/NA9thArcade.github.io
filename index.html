@@ -33,9 +33,9 @@ p{margin:0}a{color:var(--gold)}
 .stage{position:absolute;left:50%;top:0;width:1440px;height:480px;transform:translateX(-50%)}
 .stage>picture>img{display:block;width:100%;height:100%;image-rendering:pixelated}
 .room::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(#0d0a1e00,var(--night));pointer-events:none}
-.cab{position:absolute;left:43.17%;top:23.56%;width:11.97%;bottom:0;border-radius:12px;z-index:2}
+.cab{position:absolute;left:43.17%;top:23.56%;width:11.97%;bottom:0;border-radius:12px;z-index:2;touch-action:manipulation}
 .cab::before{content:"";position:absolute;inset:-6% -22% 0;background:radial-gradient(closest-side,#ff7a4a66,#ff5a3a22 60%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .25s}
-.cab:hover::before,.cab:focus-visible::before,.playing .cab.sel::before{opacity:1}
+.cab:hover::before,.cab:focus-visible::before{opacity:1}
 .cab:focus-visible{outline-offset:-2px}
 .play-on{position:absolute;left:46.042%;top:40.000%;width:7.153%;height:16.458%;pointer-events:none}
 .play-on i{position:absolute;inset:0;background:url(/img/play-480.webp) 0 0/500% 100%;image-rendering:pixelated;opacity:0;animation:show 30s linear infinite}
@@ -44,6 +44,13 @@ p{margin:0}a{color:var(--gold)}
 .room{height:600px}.stage{width:1800px;height:600px}.play-on{left:46.111%;top:40.167%;width:7.056%;height:16.000%}.play-on i{background-image:url(/img/play-600.webp)}}
 @media (min-width:1801px){.room{height:33.334vw;max-height:900px}.stage{width:100vw;height:33.334vw}}
 @media (prefers-reduced-motion:reduce){.play-on i{animation:none}}
+/* pressing Play: the view goes into the lit machine's screen (dive.js) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+#dive{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:50;overflow:hidden;transform-origin:0 0;opacity:0;display:none;background:#14102a;pointer-events:none}
+#dive b{position:absolute;inset:0;background:url(/communist-giants/pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}
+#dive::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);box-shadow:inset 0 0 10vmin #0006}
+.diving,.diving body{overflow:hidden}.diving #dive{display:block}.diving .room{overflow:visible;z-index:40}.diving .cab::before{opacity:0}
+.diving :is(.info,footer,#snd){opacity:0;transition:opacity .35s}.diving .play-on i{animation:none}
 .info{width:min(860px,calc(100% - 32px));position:relative;z-index:3;margin:-6px auto 44px;background:linear-gradient(#27318a,#0f1238);border:4px solid #f4e6bd;border-radius:10px;box-shadow:0 0 0 4px #14101f;padding:24px clamp(18px,4vw,40px) 28px;display:grid;gap:12px;justify-items:start}
 .info h2{font-size:clamp(34px,4.6vw,43px);color:var(--gold)}
 .play{display:inline-block;margin-top:6px;background:var(--gold);color:var(--ink);text-decoration:none;font-size:30px;line-height:1;padding:14px 38px 16px;border-radius:10px;box-shadow:0 6px 0 #c9861c,0 0 0 4px #2a1b3d}
@@ -61,8 +68,6 @@ p{margin:0}a{color:var(--gold)}
 #snd{position:fixed;top:14px;right:14px;z-index:5;font:inherit;font-size:21px;line-height:1;color:var(--cream);background:#0d0a1ee8;border:3px solid #f4e6bd;border-radius:9px;box-shadow:0 0 0 3px #14101f;padding:8px 14px 10px;cursor:pointer}
 @media(max-width:700px){#snd{top:auto;bottom:14px}}
 #snd:hover{color:var(--gold)}#snd[aria-pressed=false]{color:#9a93b8;border-color:#6a6488}
-.cab .tip{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:2;white-space:nowrap;background:#0d0a1ef0;color:var(--gold);border:3px solid var(--gold);border-radius:8px;padding:4px 12px 6px;font-size:20px;line-height:1;opacity:0;pointer-events:none}
-.playing .cab.sel .tip{opacity:1}
 footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align:center;font-size:19px;color:#c9c2e4}
 @media(prefers-reduced-motion:reduce){.box{transition:none}.box:hover{transform:none}}
 </style>
@@ -73,7 +78,7 @@ footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align
 <div class="stage">
 <picture><source media="(min-height:940px),(min-width:1441px)" srcset="/img/room-600.webp"><img src="/img/room-480.webp" width="1440" height="480" alt="An arcade at night. Under a neon sign that says NA 9th Arcade stands one glowing machine, Communist Giants. The machines beside it are dark, and their signs say Coming Soon."></picture>
 <div class="play-on" aria-hidden="true"><i style="background-position:25.00% 0;animation-delay:-24s"></i><i style="background-position:50.00% 0;animation-delay:-18s"></i><i style="background-position:75.00% 0;animation-delay:-12s"></i><i style="background-position:100.00% 0;animation-delay:-6s"></i></div>
-<a class="cab" href="/communist-giants/" data-game="communist-giants" aria-label="Play Communist Giants"><span class="tip" aria-hidden="true">♪ Now playing</span></a>
+<a class="cab" href="/communist-giants/" data-game="communist-giants" aria-label="Play Communist Giants"></a>
 </div>
 </header>
 <main class="info game">
@@ -89,6 +94,7 @@ footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align
 </ul>
 </div>
 </main>
+<div id="dive" aria-hidden="true"><b></b></div>
 <button id="snd" type="button" aria-pressed="false">♪ Sound: off</button>
 <script>
 /* Sound on/off. When it is on, the highlighted game's theme loops until it is turned off. The first game is highlighted to begin with;
@@ -138,7 +144,7 @@ const THEMES={'communist-giants':[84,4,{A:['Dm Bb F C Gm Dm A A','a4:1.5 f4:.5 d
    'A:arp A:march,hum,bell,h B:lament,hum,d1 A:march,hum,bell,h,d1',{bell:'d3'}]};
 let AC=null,master=null,timer=null,now=null,on=false;try{on=localStorage.getItem('na-arcade-music')=='1'}catch(e){}
 const snd=document.getElementById('snd'),cabs=[...document.querySelectorAll('.cab[data-game]')];
-function show(){snd.setAttribute('aria-pressed',on);snd.textContent=on?'♪ Sound: on':'♪ Sound: off';cabs.forEach(c=>c.classList.toggle('sel',c.dataset.game==now));document.body.classList.toggle('playing',on&&!!timer)}
+function show(){snd.setAttribute('aria-pressed',on);snd.textContent=on?'♪ Sound: on':'♪ Sound: off';cabs.forEach(c=>c.classList.toggle('sel',c.dataset.game==now))}
 /* Safari on an iPad or iPhone can wake from a locked screen with silent sound until a reload (2026-12-18): there, the first tap after
    the page comes back builds fresh sound, as does sound that is plainly stopped anywhere */
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);let away=false;
@@ -154,6 +160,31 @@ for(const k of ['pointerdown','touchend','keydown'])addEventListener(k,e=>{if(e.
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){away=true;AC.suspend()}else AC.resume()});
 addEventListener('pagehide',()=>{away=true});addEventListener('pageshow',e=>{if(e.persisted)away=true});
 show();
+/* Play, or a tap on the machine: the view goes into its screen, and the game opens on the same painting (Scott, 2026-12-22: "so that it feels like you've started
+   playing at THAT arcade cabinet"). Anyone who asked their device for less motion goes straight to the game, as does a click that opens a new tab.
+   homepage.py puts this into the page and fills in QUAD (the screen's corners in the arcade picture) and PIC (the painting on the game's title screen) */
+const QUAD=[[0.46853, 0.40812], [0.52947, 0.40861], [0.52514, 0.55634], [0.46299, 0.54956]],PIC='/communist-giants/pics/bg-title-e8a19b91.webp',GAME='/communist-giants/',still=matchMedia('(prefers-reduced-motion:reduce)'),dv=document.getElementById('dive'),room=document.querySelector('.room');let diving=0,runs=[];
+/* the matrix that puts a w by h box on four corners: top left, top right, bottom right, bottom left */
+function onto(w,h,[a,b,c,d]){const x=a[0]-b[0]+c[0]-d[0],y=a[1]-b[1]+c[1]-d[1],p=b[0]-c[0],q=d[0]-c[0],r=b[1]-c[1],s=d[1]-c[1],k=p*s-q*r,g=(x*s-q*y)/k,n=(p*y-x*r)/k;
+ return 'matrix3d('+[(b[0]-a[0]+g*b[0])/w,(b[1]-a[1]+g*b[1])/w,0,g/w,(d[0]-a[0]+n*d[0])/h,(d[1]-a[1]+n*d[1])/h,0,n/h,0,0,1,0,a[0],a[1],0,1].map(v=>v.toFixed(9)).join()+')'}
+const ease=t=>t*t*t*(t*(6*t-15)+10),mid=(a,b,t)=>a+(b-a)*t,len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function dive(){diving=1;quiet();document.documentElement.classList.add('diving');const W=dv.offsetWidth,H=dv.offsetHeight,st=document.querySelector('.stage').getBoundingClientRect(),rr=room.getBoundingClientRect();
+ const q=QUAD.map(([x,y])=>[st.left+x*st.width,st.top+y*st.height]),V=[[0,0],[W,0],[W,H],[0,H]],c=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
+ /* everything grows around one point, P, chosen so that the screen ends in the middle of the window, a little larger than it */
+ const S=1.18*Math.max(W/Math.min(len(q[0],q[1]),len(q[3],q[2])),H/Math.min(len(q[0],q[3]),len(q[1],q[2]))),P=[W/2,H/2].map((v,i)=>(v-S*c[i])/(1-S)),A=[],B=[],C=[],N=72;
+ room.style.transformOrigin=(P[0]-rr.left)+'px '+(P[1]-rr.top)+'px';
+ for(let i=0;i<=N;i++){const t=i/N,z=S**ease(t),w=ease(Math.max(0,Math.min(1,(t-.42)/.5))),k=q.map((p,j)=>p.map((v,n)=>mid(P[n]+z*(v-P[n]),V[j][n],w))),a=(len(k[0],k[1])+len(k[3],k[2]))/(len(k[0],k[3])+len(k[1],k[2]))/(W/H);
+  A.push({transform:'scale('+z+')'});B.push({transform:onto(W,H,k),opacity:Math.min(1,t/.22)});C.push({transform:a<1?'scale('+1/a+',1)':'scale(1,'+a+')'})}   /* C: the painting keeps its proportions while its frame changes shape */
+ const o={duration:1700,fill:'forwards'};runs=[room.animate(A,o),dv.animate(B,o),dv.firstElementChild.animate(C,o)];
+ const enter=()=>{if(diving==1){diving=2;try{sessionStorage.setItem('na-dive',Date.now())}catch(e){}location.href=GAME}};runs[1].finished.then(enter,()=>{});setTimeout(enter,2400)}
+/* the visitor came back with the browser's Back button: the arcade as it was */
+function surface(){runs.forEach(r=>r.cancel());runs=[];diving=0;room.style.transformOrigin='';document.documentElement.classList.remove('diving')}
+for(const a of document.querySelectorAll('a[href="'+GAME+'"]'))a.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||still.matches||!dv.animate)return;e.preventDefault();if(!diving)dive()});
+addEventListener('pageshow',e=>{if(e.persisted)surface()});
+/* the painting and the game's page come quietly while the visitor looks around, so that the game is there when the dive ends */
+addEventListener('load',()=>setTimeout(()=>{new Image().src=PIC;if(!navigator.connection?.saveData)fetch(GAME).then(r=>r.blob()).catch(()=>{})},400));
+/* the browser's own fade between the two pages is a bonus: if it gives up (a turned tablet), that is no error */
+for(const k of ['pageswap','pagereveal'])addEventListener(k,e=>{for(const q of ['ready','finished'])e.viewTransition?.[q].catch(()=>{})});
 </script>
 <footer>Review games for 9th-grade world history. You do not need an account. Nothing leaves your device unless you choose to email it: your save code to yourself, or your final writing to your teacher.</footer>
 </body>

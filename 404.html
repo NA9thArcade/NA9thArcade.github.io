@@ -33,9 +33,9 @@ p{margin:0}a{color:var(--gold)}
 .stage{position:absolute;left:50%;top:0;width:1440px;height:480px;transform:translateX(-50%)}
 .stage>picture>img{display:block;width:100%;height:100%;image-rendering:pixelated}
 .room::after{content:"";position:absolute;inset:auto 0 0;height:34px;background:linear-gradient(#0d0a1e00,var(--night));pointer-events:none}
-.cab{position:absolute;left:43.17%;top:23.56%;width:11.97%;bottom:0;border-radius:12px;z-index:2}
+.cab{position:absolute;left:43.17%;top:23.56%;width:11.97%;bottom:0;border-radius:12px;z-index:2;touch-action:manipulation}
 .cab::before{content:"";position:absolute;inset:-6% -22% 0;background:radial-gradient(closest-side,#ff7a4a66,#ff5a3a22 60%,transparent);mix-blend-mode:screen;opacity:0;transition:opacity .25s}
-.cab:hover::before,.cab:focus-visible::before,.playing .cab.sel::before{opacity:1}
+.cab:hover::before,.cab:focus-visible::before{opacity:1}
 .cab:focus-visible{outline-offset:-2px}
 .play-on{position:absolute;left:46.042%;top:40.000%;width:7.153%;height:16.458%;pointer-events:none}
 .play-on i{position:absolute;inset:0;background:url(/img/play-480.webp) 0 0/500% 100%;image-rendering:pixelated;opacity:0;animation:show 30s linear infinite}
@@ -44,6 +44,13 @@ p{margin:0}a{color:var(--gold)}
 .room{height:600px}.stage{width:1800px;height:600px}.play-on{left:46.111%;top:40.167%;width:7.056%;height:16.000%}.play-on i{background-image:url(/img/play-600.webp)}}
 @media (min-width:1801px){.room{height:33.334vw;max-height:900px}.stage{width:100vw;height:33.334vw}}
 @media (prefers-reduced-motion:reduce){.play-on i{animation:none}}
+/* pressing Play: the view goes into the lit machine's screen (dive.js) */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+#dive{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:50;overflow:hidden;transform-origin:0 0;opacity:0;display:none;background:#14102a;pointer-events:none}
+#dive b{position:absolute;inset:0;background:url(/communist-giants/pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}
+#dive::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);box-shadow:inset 0 0 10vmin #0006}
+.diving,.diving body{overflow:hidden}.diving #dive{display:block}.diving .room{overflow:visible;z-index:40}.diving .cab::before{opacity:0}
+.diving :is(.info,footer,#snd){opacity:0;transition:opacity .35s}.diving .play-on i{animation:none}
 .info{width:min(860px,calc(100% - 32px));position:relative;z-index:3;margin:-6px auto 44px;background:linear-gradient(#27318a,#0f1238);border:4px solid #f4e6bd;border-radius:10px;box-shadow:0 0 0 4px #14101f;padding:24px clamp(18px,4vw,40px) 28px;display:grid;gap:12px;justify-items:start}
 .info h2{font-size:clamp(34px,4.6vw,43px);color:var(--gold)}
 .play{display:inline-block;margin-top:6px;background:var(--gold);color:var(--ink);text-decoration:none;font-size:30px;line-height:1;padding:14px 38px 16px;border-radius:10px;box-shadow:0 6px 0 #c9861c,0 0 0 4px #2a1b3d}
@@ -61,8 +68,6 @@ p{margin:0}a{color:var(--gold)}
 #snd{position:fixed;top:14px;right:14px;z-index:5;font:inherit;font-size:21px;line-height:1;color:var(--cream);background:#0d0a1ee8;border:3px solid #f4e6bd;border-radius:9px;box-shadow:0 0 0 3px #14101f;padding:8px 14px 10px;cursor:pointer}
 @media(max-width:700px){#snd{top:auto;bottom:14px}}
 #snd:hover{color:var(--gold)}#snd[aria-pressed=false]{color:#9a93b8;border-color:#6a6488}
-.cab .tip{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);z-index:2;white-space:nowrap;background:#0d0a1ef0;color:var(--gold);border:3px solid var(--gold);border-radius:8px;padding:4px 12px 6px;font-size:20px;line-height:1;opacity:0;pointer-events:none}
-.playing .cab.sel .tip{opacity:1}
 footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align:center;font-size:19px;color:#c9c2e4}
 @media(prefers-reduced-motion:reduce){.box{transition:none}.box:hover{transform:none}}
 </style>
