@@ -50,7 +50,7 @@ p{margin:0}a{color:var(--gold)}
 #dive b{position:absolute;inset:0;background:url(/communist-giants/pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}
 #dive::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0002 2px 3px);box-shadow:inset 0 0 10vmin #0006}
 .diving,.diving body{overflow:hidden}.diving #dive{display:block}.diving .room{overflow:visible;z-index:40}.diving .cab::before{opacity:0}
-.diving :is(.info,footer,#snd){opacity:0;transition:opacity .35s}.diving .play-on i{animation:none}
+:is(.info,footer,#snd){transition:opacity .35s}.diving:not(.landing) :is(.info,footer,#snd){opacity:0}.rising #dive{display:block;opacity:1}.rising :is(.info,footer,#snd){opacity:0;transition:none}.diving .play-on i{animation:none}
 .info{width:min(860px,calc(100% - 32px));position:relative;z-index:3;margin:-6px auto 44px;background:linear-gradient(#27318a,#0f1238);border:4px solid #f4e6bd;border-radius:10px;box-shadow:0 0 0 4px #14101f;padding:24px clamp(18px,4vw,40px) 28px;display:grid;gap:12px;justify-items:start}
 .info h2{font-size:clamp(34px,4.6vw,43px);color:var(--gold)}
 .play{display:inline-block;margin-top:6px;background:var(--gold);color:var(--ink);text-decoration:none;font-size:30px;line-height:1;padding:14px 38px 16px;border-radius:10px;box-shadow:0 6px 0 #c9861c,0 0 0 4px #2a1b3d}
@@ -73,11 +73,13 @@ footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align
 </style>
 </head>
 <body>
+<script>try{const t=+sessionStorage.getItem('na-rise');sessionStorage.removeItem('na-rise');if(Date.now()-t<2e4)document.documentElement.classList.add('rising')}catch(e){}</script>
+<div id="dive" aria-hidden="true"><b></b></div>
 <header class="room">
 <h1 class="unseen">NA 9th Arcade: review games for 9th-grade world history</h1>
 <div class="stage">
 <picture><source media="(min-height:940px),(min-width:1441px)" srcset="/img/room-600.webp"><img src="/img/room-480.webp" width="1440" height="480" alt="An arcade at night. Under a neon sign that says NA 9th Arcade stands one glowing machine, Communist Giants. The machines beside it are dark, and their signs say Coming Soon."></picture>
-<div class="play-on" aria-hidden="true"><i style="background-position:25.00% 0;animation-delay:-24s"></i><i style="background-position:50.00% 0;animation-delay:-18s"></i><i style="background-position:75.00% 0;animation-delay:-12s"></i><i style="background-position:100.00% 0;animation-delay:-6s"></i></div>
+<div class="play-on" aria-hidden="true"><i style="background-position:25.00% 0;animation-delay:-24.8s"></i><i style="background-position:50.00% 0;animation-delay:-18.8s"></i><i style="background-position:75.00% 0;animation-delay:-12.8s"></i><i style="background-position:100.00% 0;animation-delay:-6.8s"></i></div>
 <a class="cab" href="/communist-giants/" data-game="communist-giants" aria-label="Play Communist Giants"></a>
 </div>
 </header>
@@ -94,7 +96,6 @@ footer{margin-top:auto;background:var(--night);padding:18px 20px 22px;text-align
 </ul>
 </div>
 </main>
-<div id="dive" aria-hidden="true"><b></b></div>
 <button id="snd" type="button" aria-pressed="false">♪ Sound: off</button>
 <script>
 /* Sound on/off. When it is on, the highlighted game's theme loops until it is turned off. The first game is highlighted to begin with;
@@ -168,17 +169,24 @@ const QUAD=[[0.46853, 0.40812], [0.52947, 0.40861], [0.52514, 0.55634], [0.46299
 function onto(w,h,[a,b,c,d]){const x=a[0]-b[0]+c[0]-d[0],y=a[1]-b[1]+c[1]-d[1],p=b[0]-c[0],q=d[0]-c[0],r=b[1]-c[1],s=d[1]-c[1],k=p*s-q*r,g=(x*s-q*y)/k,n=(p*y-x*r)/k;
  return 'matrix3d('+[(b[0]-a[0]+g*b[0])/w,(b[1]-a[1]+g*b[1])/w,0,g/w,(d[0]-a[0]+n*d[0])/h,(d[1]-a[1]+n*d[1])/h,0,n/h,0,0,1,0,a[0],a[1],0,1].map(v=>v.toFixed(9)).join()+')'}
 const ease=t=>t*t*t*(t*(6*t-15)+10),mid=(a,b,t)=>a+(b-a)*t,len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function dive(){diving=1;quiet();document.documentElement.classList.add('diving');const W=dv.offsetWidth,H=dv.offsetHeight,st=document.querySelector('.stage').getBoundingClientRect(),rr=room.getBoundingClientRect();
+/* the flight between the arcade and the screen, as three animations: rev false goes in, rev true comes out */
+function flight(rev){document.documentElement.classList.add('diving');const W=dv.offsetWidth,H=dv.offsetHeight,st=document.querySelector('.stage').getBoundingClientRect(),rr=room.getBoundingClientRect();
  const q=QUAD.map(([x,y])=>[st.left+x*st.width,st.top+y*st.height]),V=[[0,0],[W,0],[W,H],[0,H]],c=[0,1].map(i=>(q[0][i]+q[1][i]+q[2][i]+q[3][i])/4);
  /* everything grows around one point, P, chosen so that the screen ends in the middle of the window, a little larger than it */
  const S=1.18*Math.max(W/Math.min(len(q[0],q[1]),len(q[3],q[2])),H/Math.min(len(q[0],q[3]),len(q[1],q[2]))),P=[W/2,H/2].map((v,i)=>(v-S*c[i])/(1-S)),A=[],B=[],C=[],N=72;
  room.style.transformOrigin=(P[0]-rr.left)+'px '+(P[1]-rr.top)+'px';
  for(let i=0;i<=N;i++){const t=i/N,z=S**ease(t),w=ease(Math.max(0,Math.min(1,(t-.42)/.5))),k=q.map((p,j)=>p.map((v,n)=>mid(P[n]+z*(v-P[n]),V[j][n],w))),a=(len(k[0],k[1])+len(k[3],k[2]))/(len(k[0],k[3])+len(k[1],k[2]))/(W/H);
   A.push({transform:'scale('+z+')'});B.push({transform:onto(W,H,k),opacity:Math.min(1,t/.22)});C.push({transform:a<1?'scale('+1/a+',1)':'scale(1,'+a+')'})}   /* C: the painting keeps its proportions while its frame changes shape */
- const o={duration:1700,fill:'forwards'};runs=[room.animate(A,o),dv.animate(B,o),dv.firstElementChild.animate(C,o)];
+ const o={duration:1700,fill:'both',direction:rev?'reverse':'normal'};return runs=[room.animate(A,o),dv.animate(B,o),dv.firstElementChild.animate(C,o)]}
+function dive(){diving=1;quiet();flight(false);
  const enter=()=>{if(diving==1){diving=2;try{sessionStorage.setItem('na-dive',Date.now())}catch(e){}location.href=GAME}};runs[1].finished.then(enter,()=>{});setTimeout(enter,2400)}
-/* the visitor came back with the browser's Back button: the arcade as it was */
-function surface(){runs.forEach(r=>r.cancel());runs=[];diving=0;room.style.transformOrigin='';document.documentElement.classList.remove('diving')}
+/* "Back to the arcade" on the game's title screen (Scott, 2026-12-22: "zooms back out to the arcade the same way it zoomed in"): the game fades to its painting and leaves a note;
+   the first lines of this page read it and show the same painting (class rising), and the view comes out of the machine */
+async function rise(){diving=3;flight(true).forEach(r=>r.pause());const im=document.querySelector('.stage img'),pt=new Image();pt.src=PIC;await Promise.race([Promise.all([im.decode(),pt.decode()]).catch(()=>{}),new Promise(k=>setTimeout(k,2500))]);
+ if(diving!=3)return;document.documentElement.classList.remove('rising');runs.forEach(r=>r.play());const end=()=>{if(diving==3)surface()};setTimeout(()=>document.documentElement.classList.add('landing'),1350);runs[1].finished.then(end,()=>{});setTimeout(end,2600)}
+/* the arcade as it was: after the way out, or when the visitor used the browser's Back button */
+function surface(){runs.forEach(r=>r.cancel());runs=[];diving=0;room.style.transformOrigin='';document.documentElement.classList.remove('diving','rising','landing')}
+if(document.documentElement.classList.contains('rising')){if(dv.animate)rise();else surface()}
 for(const a of document.querySelectorAll('a[href="'+GAME+'"]'))a.addEventListener('click',e=>{if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||still.matches||!dv.animate)return;e.preventDefault();if(!diving)dive()});
 addEventListener('pageshow',e=>{if(e.persisted)surface()});
 /* the painting and the game's page come quietly while the visitor looks around, so that the game is there when the dive ends */

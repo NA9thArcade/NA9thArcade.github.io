@@ -158,7 +158,7 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
 .mailbox{background:#fffdf6;border:3px solid #2f7f86;border-radius:6px;padding:12px 20px 16px;margin:0 0 18px;font-size:calc(18px*var(--k))}.mailbox h2{margin:0 0 4px;color:#14505a}.mailbox .orow{margin-top:10px}.mailbox .orow:empty{display:none}.mailbox a{display:inline-flex;align-items:center;text-decoration:none}.mailbox.sent{border-color:#2f8452}.mailbox.sent h2{color:#14603a}.mailbox.failed{border-color:#b8301f}.mailbox.failed h2{color:#8a1f14}.count{margin:12px 0;color:#6b4a2a}.story{background:#fffdf6;border:3px solid #b98a4a;border-radius:6px;padding:14px 20px 18px;margin-bottom:18px;font-size:calc(19px*var(--k))}.story p+p{margin-top:.6em}.by{color:#8a4a12}.copied{margin:10px 0;font-weight:700;color:#14603a}.score{font-size:calc(19px*var(--k));margin:8px 0 18px}
 .rev{margin:0}.rev dt{font-weight:700;margin-top:12px}.rev dd{margin:2px 0 0;padding-left:16px}
 #wait{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;background:#1c1638;color:#fff6d0;border:2px solid #ffd24a;padding:8px 16px;font-size:calc(18px*var(--k))}#wait[hidden]{display:none}
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}.dived #loading{background:#14102a url(pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}.dived #loading span{animation:arrive .5s 2.5s both;background:#14102ad0;padding:6px 16px;border-radius:8px}.dived #screen.title{animation:arrive .6s .1s both}@keyframes arrive{from{opacity:0}}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#14102a;z-index:20;font-size:calc(22px*var(--k))}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}.dived #loading,#leave{background:#14102a url(pics/bg-title-e8a19b91.webp) 50% 100%/cover;image-rendering:pixelated}#leave{position:fixed;inset:0;z-index:2147483600}.dived #loading span{animation:arrive .5s 2.5s both;background:#14102ad0;padding:6px 16px;border-radius:8px}.dived #screen.title{animation:arrive .6s .1s both}@keyframes arrive{from{opacity:0}}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#14102a;z-index:20;font-size:calc(22px*var(--k))}
 @media(max-width:760px){.cmds{grid-template-columns:1fr 1fr;gap:9px}.cmd{min-height:74px;padding:8px 12px}.cmd b{font-size:calc(21px*var(--k))}.wide{grid-template-columns:1fr}.sheet .order{grid-template-columns:1fr 1fr}.slots{grid-template-columns:1fr 1fr}#text{font-size:calc(18px*var(--k))}}
 @media(max-width:700px){.intro{grid-template-columns:1fr;gap:10px}}
 @media(max-width:560px){html,body{font-size:calc(16px*var(--k))}#tools{gap:6px}#tools button{padding:4px 9px}.opts,.opts.three,.order,.sheet .order{grid-template-columns:1fr}.opt,.ocard{min-height:48px;font-size:calc(16px*var(--k));padding:6px 10px}.sheet .ocard .pic{flex:0 0 96px}.sheet .ocard span{flex:1}p.q,blockquote p{font-size:calc(17px*var(--k))}.fb{grid-template-columns:1fr}.fb .btn{grid-column:1;grid-row:auto;margin-top:8px}#bhead{gap:8px;padding:8px 10px 0}.bar{font-size:calc(14px*var(--k));padding:4px 8px 6px}#quest{font-size:calc(15px*var(--k));max-width:54%}#tools button{font-size:calc(14px*var(--k));padding:3px 8px}#hud{inset:8px 8px auto}#face{width:63px;height:56px}#dialog{padding:12px 14px;column-gap:12px;min-height:120px}.slots{gap:10px}.slots li{font-size:calc(15px*var(--k))}}
@@ -225,9 +225,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='3.4.4',TEST=false;
+const VERSION='3.4.5',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['3.4.5','December 22, 2026','“Back to the arcade” on the title screen takes you back out through the machine’s screen.'],
  ['3.4.4','December 22, 2026','Pressing Play in the arcade takes you into the machine’s screen, where the game begins.'],
  ['3.4.3','December 22, 2026','The title picture keeps its light while the Keeper speaks. The arcade’s home page has a new room and new machines.'],
  ['3.4.2','December 22, 2026','Small text in battles is larger and clearer, above all the line that says who a source is by.'],
@@ -2225,6 +2226,9 @@ const history=async()=>{const from=document.activeElement;await modal('hist',(w,
   w.setAttribute('aria-label','Update history');w.append(el('h2','','Update history'),l,btn('Close',done))});from?.focus?.()};
 /* the title stays up behind its own windows */
 const titleUp=()=>mode=='title'||(mode=='modal'&&document.body.dataset.mode=='title');
+function leave(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||reduce||!document.body.animate)return;e.preventDefault();if($('#leave'))return;const c=el('div');c.id='leave';document.body.append(c);if(master)master.gain.setTargetAtTime(0,AC.currentTime,.1);
+ const go=()=>{try{sessionStorage.setItem('na-rise',Date.now())}catch(e){}location.href='../'};c.animate([{opacity:0},{opacity:1}],{duration:380,fill:'both'}).finished.then(go,go)}
+addEventListener('pageshow',e=>{if(!e.persisted||!$('#leave'))return;$('#leave').remove();if(master)master.gain.setTargetAtTime(opts.sound?1:0,AC.currentTime,.1)});
 function titleStage(){mode='title';setMode();tuneName='title';music('title');const s=$('#screen');s.className='title';s.hidden=false;s.replaceChildren();const c=el('div','tbox');const sv=migrate(read(KEY));$('#bsave').hidden=!sv?.area;wearLook(sv?sv.look:myLook);const pv=teacher();
  const h1=el('h1','logo');const sg=el('p','sub');h1.append(el('span','','Communist'),' ',el('span','','Giants'));c.append(h1,sg);const m=el('div','tmenu');
  if(sv&&sv.area)m.append(btn(sv.stage=='done'?(sv.level==6&&sv.fin?'Read your story':`Level ${sv.level} results`):'Continue',()=>{startAudio();S=sv;resume()}));
@@ -2242,7 +2246,7 @@ function titleStage(){mode='title';setMode();tuneName='title';music('title');con
   for(const k in J)d.append(btn(k,async()=>{startAudio();const j=J[k];S={...fresh(),set:pset()};useSet(S.set);S.level=S.max=j[0];s.hidden=true;if(!j[2]){S.area=LV().area;S.pages=[0,1,2,3,4,5];S.stage=j[1]?'write':'order';return j[1]?writeStage():orderStage()}S.flags={...j[2]};S.pages=[...j[3]];S.tea=S.note=3;S.eraser=S.flash=1;await enter(j[1],j[4])},'item'));c.append(d)}
 /* teacher mode: whose questions the jump buttons use (below them, so that the jump buttons keep their place) */
  if(pv&&onList().length>1){const d=el('div','prev'),now=pset();d.append(el('span','','Preview the questions of:'));for(const t of onList()){const b=btn(t.n,()=>{setPset(t.k);titleStage()},'item');b.setAttribute('aria-pressed',t.k==now);d.append(b)}c.append(d)}
- const ar=el('a','arcade','Back to the arcade');ar.href='../';c.append(ar);
+ const ar=el('a','arcade','Back to the arcade');ar.href='../';ar.onclick=leave;c.append(ar);
  const vr=el('div','ver');vr.append(el('span','','v'+VERSION+(TEST?' test':'')),btn('Update history',history,'hbtn'));s.append(c,vr);c.querySelector('button').focus();sign=clothSign(sg,['China and the Soviet Union','1949–1991']);sign(0)}
 /* a code keeps only the square where the historian stood. If that square is taken, start at the entrance */
 function settle(){if(can(S.x,S.y))return;const p=A().start;S.x=p[0]*T+8;S.y=p[1]*T+12}
