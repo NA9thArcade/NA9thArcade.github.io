@@ -230,9 +230,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='4.2.1',TEST=false;
+const VERSION='4.2.2',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['4.2.2','December 24, 2026','With the Old TV effect on, thin lines no longer flicker as you walk past them.'],
  ['4.2.1','December 24, 2026','The towers behind Shenzhen’s main street are full size as well.'],
  ['4.2','December 23, 2026','The Kremlin, parliaments, cathedrals and museums now stand taller than the houses around them. Walk up to one and the view tilts up to show its roof. Shenzhen in 1984 has full-size towers too.'],
  ['4.1','December 23, 2026','The questions now follow your answers from the very first one, and a new game asks you new questions. The towers of Shenzhen really tower, and there is room to walk around in Warsaw.'],
@@ -1895,7 +1896,7 @@ function drawTravel(t,dt=1/60){const T=TR,im=IMG.travel,A=ART.travel;if(!T)retur
 const fade=async on=>{const f=$('#fade');f.classList.toggle('on',!!on);await wait(reduce?60:420)};
 async function warp(txt){sfx('warp');await fade(1);$('#cardmsg').replaceChildren(el('p','big',txt));await wait(1000);$('#cardmsg').replaceChildren()}
 async function card(){const c=A().card;$('#fade').classList.add('on');$('#cardmsg').replaceChildren(el('p','big',c[0]),el('p','',c[1]));await wait(1700);$('#cardmsg').replaceChildren();await fade(0)}
-function hudUpdate(){if(!S.area)return;$('#quest').textContent=A().goal()[2];$('#bboard').textContent='Storyboard '+S.pages.length+'/6'}
+function hudUpdate(){if(!S.area)return;const put=(e,s)=>{if(e.textContent!=s)e.textContent=s};put($('#quest'),A().goal()[2]);put($('#bboard'),'Storyboard '+S.pages.length+'/6')}   /* called at every step: the page is touched only when the words change */
 
 function resize(){const w=innerWidth,h=innerHeight,box=$('#scene');let cw=w,chh=h;if(mode=='battle'){chh=Math.round(h*(w>h?(h<760?.345:.37):.3));if(h<520)chh=Math.round(h*.3);if(B?.big){const r=devicePixelRatio||1,q=Math.floor(h*(w>h?.47:.42)*r/150)*150/r;if(q>chh)chh=q}
   if(slideH){const u=Math.min(1,(performance.now()-slideH.t0)/450);if(u>=1)slideH=null;else chh=Math.round(slideH.a+(slideH.b-slideH.a)*u*u*(3-2*u))}}else slideH=null;
@@ -1919,14 +1920,18 @@ function tvUI(){const k=tvK(),h=v=>Math.round(Math.min(255,v*k)).toString(16).pa
    reads it, sixty times a second, and an iPad dropped frames (Scott). Drawing one canvas onto another stays on the chip. Three small copies of the picture are made: TVS[0] at the
    art's own size, TVS[1] and TVS[2] with half and a quarter of its width, which is all the color that an aerial cable carried. The last is laid back over the picture in the mode
    "color": it gives the smeared colors, and the picture keeps its own light and dark. A tiny fourth copy, its bright parts only, is the glow. k is the slider's strength */
-const TVS=[0,1,2,3].map(()=>{const c=document.createElement('canvas');return c.getContext('2d',{alpha:false})});let tvOff=0;
-function smear(){const k=tvK(),a=Math.min(1,k),w=W*2,h=H*2,S4=[[w,h],[w>>1,h],[w>>2,h],[w>>4,h>>4]];
- TVS.forEach((g,i)=>{const [x,y]=S4[i],c=g.canvas;if(c.width!=x||c.height!=y){c.width=x;c.height=y}g.imageSmoothingEnabled=true});const [A,B2,C,G]=TVS,put=(g,s)=>g.drawImage(s,0,0,g.canvas.width,g.canvas.height);
- put(A,cv);put(B2,A.canvas);put(C,B2.canvas);
- G.globalCompositeOperation='copy';put(G,C.canvas);G.globalCompositeOperation='multiply';put(G,G.canvas);
+/* The small copies travel with the scenery (2026-12-24; Scott, on his iPhone: "a bit of a flicker" while walking). Their grid used to stand still on the screen, so bright windows hopped from cell to cell as the
+   picture slid past, and the glow pulsed. Now the grid is laid from the camera's place (tvAt, set in drawMap), so that one window always falls into the same cell; and no step shrinks by more than two each way,
+   since a browser that shrinks by four skips pixels. 16 pixels of margin (P) make room for the shift */
+const TVS=[0,1,2,3,4,5,6].map(()=>{const c=document.createElement('canvas');return c.getContext('2d',{alpha:false})});let tvOff=0,tvAt=[0,0];
+function smear(){const k=tvK(),a=Math.min(1,k),w=W*2,h=H*2,P=16,pw=(Math.ceil(w/P)+1)*P,ph=(Math.ceil(h/P)+1)*P,[ox,oy]=tvAt.map(v=>P-((v*2)%P+P)%P);tvAt=[0,0];
+ const S7=[[pw,ph],[pw/2,ph],[pw/4,ph],[pw/8,ph/2],[pw/16,ph/4],[pw/16,ph/8],[pw/16,ph/16]];
+ TVS.forEach((g,i)=>{const [x,y]=S7[i],c=g.canvas;if(c.width!=x||c.height!=y){c.width=x;c.height=y}g.imageSmoothingEnabled=true});const [A,B2,C,D,E1,E2,G]=TVS,put=(g,s)=>g.drawImage(s,0,0,g.canvas.width,g.canvas.height);
+ put(A,cv);A.drawImage(cv,ox,oy,w,h);put(B2,A.canvas);put(C,B2.canvas);put(D,C.canvas);put(E1,D.canvas);put(E2,E1.canvas);
+ G.globalCompositeOperation='copy';put(G,E2.canvas);G.globalCompositeOperation='multiply';put(G,G.canvas);
  /* a little more color: burning with a light gray stretches it, and leaves white alone */
- C.globalCompositeOperation='color-burn';{const v=255/(1+.12*k)|0;C.fillStyle=`rgb(${v},${v},${v})`}C.fillRect(0,0,w,h);C.globalCompositeOperation='source-over';
- cx.save();cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;const all=(s,dx=0)=>cx.drawImage(s,dx,0,cv.width,cv.height);
+ C.globalCompositeOperation='color-burn';{const v=255/(1+.12*k)|0;C.fillStyle=`rgb(${v},${v},${v})`}C.fillRect(0,0,pw,ph);C.globalCompositeOperation='source-over';
+ cx.save();cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=true;const all=(s,dx=0)=>{const u=s.width/pw,v=s.height/ph;cx.drawImage(s,ox*u,oy*v,w*u,h*v,dx,0,cv.width,cv.height)};
  cx.globalAlpha=Math.min(1,.36*k);all(B2.canvas);
  cx.globalAlpha=a;cx.globalCompositeOperation='color';all(C.canvas,-K2/4);
  cx.globalAlpha=Math.min(1,.23*k);cx.globalCompositeOperation='screen';all(G.canvas);cx.restore()}
@@ -1934,9 +1939,9 @@ function crtDraw(){if(!opts.tv)return;glass();const n=performance.now(),g=n-draw
 /* the lines are drawn again when the slider moves; the tube's edge, only when the window changes (its darker corners also grow above the usual strength). The lines are a whole number of screen pixels apart, so that they are even */
 let glassKey='',edgeKey='';
 function glass(){const r=devicePixelRatio||1,w=innerWidth,h=innerHeight,s0=tvK(),z=Math.max(1,s0),k=w+' '+h+' '+r+' '+s0;if(k==glassKey)return;glassKey=k;
- const p=Math.max(3,Math.round(2.6*r)),t=el('canvas'),g=t.getContext('2d'),n=t.getContext('2d');t.width=3;t.height=p;
- for(let y=0;y<p;y++)for(let x=0;x<3;x++){const l=1-.5*z*Math.cos(2*Math.PI*(y+.5)/p),c=i=>Math.round(Math.max(0,Math.min(1,.55*l*(x==i?1+.3*z:1-.15*z)))*255);g.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;g.fillRect(x,y,1,1)}
- const m=$('#mask').style;m.backgroundImage=`url(${t.toDataURL()})`;m.backgroundSize=`${3/r}px ${p/r}px`;
+ const p=Math.max(3,Math.round(2.6*r)),t=el('canvas'),g=t.getContext('2d'),n=t.getContext('2d');t.width=3;t.height=3*p;   /* the colors move over by one in every row, like the dots of a shadow mask (2026-12-24), and by one more in every line where a line is three rows tall, or its bright row would always have the same color. As upright stripes, one pixel each on an iPhone, they colored a thin upright line (Shenzhen's paving) green, then red, many times a second as it slid past (Scott saw a flicker on his iPhone) */
+ for(let y=0;y<3*p;y++)for(let x=0;x<3;x++){const l=1-.5*z*Math.cos(2*Math.PI*(y+.5)/p),c=i=>Math.round(Math.max(0,Math.min(1,.55*l*((x+y+(p%3?0:y/p|0))%3==i?1+.3*z:1-.15*z)))*255);g.fillStyle=`rgb(${c(0)},${c(1)},${c(2)})`;g.fillRect(x,y,1,1)}
+ const m=$('#mask').style;m.backgroundImage=`url(${t.toDataURL()})`;m.backgroundSize=`${3/r}px ${3*p/r}px`;
  t.width=1;t.height=p;for(let y=0;y<p;y++){n.fillStyle=`rgba(6,3,14,${.2*s0*Math.cos(Math.PI*(y+.5)/p)**2})`;n.fillRect(0,y,1,1)}
  const c=$('#glass');c.style.backgroundImage=`url(${t.toDataURL()})`;c.style.backgroundSize=`1px ${p/r}px`;
  if(edgeKey==w+' '+h+' '+z)return;edgeKey=w+' '+h+' '+z;
@@ -1959,7 +1964,8 @@ function update(dt){if(mode!='map'||busy)return;crowd(dt);let dx=(keys.right||pa
    lower part of the screen. BROW in light.js: the ground goes on 68 game pixels past the top of a map */
 const LOOKUP={warsaw:30,warsaw81:30,budapest:44,prague:44,vilnius:34,whitehouse:46,moscow:72,moscow88:72,kremlin91:72,shenzhen:40,shenzhen92:30};let lookUp=0,lookT=0;
 function lookingUp(t){const L=LOOKUP[S.area]||0,far=L>50?40:0,u=Math.max(0,Math.min(1,(230+far-S.y)/(95+far))),to=busy&&!(soft&&!adv)?0:L*u*u*(3-2*u),d=Math.min(.1,Math.max(0,(t-lookT)/1000));if(t-lookT>1500)lookUp=to;else lookUp+=(to-lookUp)*(1-Math.exp(-d*4));lookT=t;return lookUp}
-function drawMap(t){const m=M(),mw=m.w*T,mh=m.h*T;let cxm=mw<=W?(mw-W)/2:Math.max(0,Math.min(mw-W,S.x-W/2)),cym=mh<=H?(mh-H)/2:Math.max(-Math.min(30,H*.13),Math.min(mh-H,S.y-12-H/2))-lookingUp(t);cym=Math.max(-65,cym);cxm=Math.round(cxm*K2)/K2;cym=Math.round(cym*K2)/K2;
+const snap=v=>Math.round(v*K2)/K2;   /* people land on whole pixels, as the camera does: otherwise they shiver against the ground */
+function drawMap(t){const m=M(),mw=m.w*T,mh=m.h*T;let cxm=mw<=W?(mw-W)/2:Math.max(0,Math.min(mw-W,S.x-W/2)),cym=mh<=H?(mh-H)/2:Math.max(-Math.min(30,H*.13),Math.min(mh-H,S.y-12-H/2))-lookingUp(t);cym=Math.max(-65,cym);cxm=Math.round(cxm*K2)/K2;cym=Math.round(cym*K2)/K2;tvAt=[cxm,cym];
  cx.fillStyle=mw<W?'#14102a':A().sky;cx.fillRect(0,0,W,H);cx.save();cx.translate(-cxm,-cym);{const gi=IMG.ground[A().map||S.area],gk=ART.groundk?.[A().map||S.area]||1;if(!gi)need(placeKeys(S.area),1);else if(!liveLamp())cx.drawImage(gi,0,0,gi.width/gk,gi.height/gk)}
  if(S.area=='budapest'){cx.fillStyle='rgba(210,240,255,.55)';for(let i=0;i<34;i++){const a=(i*97+Math.floor(t/420)*13)%576,b=182+(i*31)%38;if(a<244||a>330)cx.fillRect(a,b,4+i%4,1)}}
  {const sc=!liveLamp()&&shadows(m);if(sc){cx.globalAlpha=A().night?.16:.3;cx.drawImage(sc,0,0,mw+60,mh);cx.globalAlpha=1}}
@@ -1968,9 +1974,9 @@ function drawMap(t){const m=M(),mw=m.w*T,mh=m.h*T;let cxm=mw<=W?(mw-W)/2:Math.ma
  for(const c of chests)L.push([c.y*T+16,()=>sp(cx,c.box+(S.flags[c.id]?'_o':''),c.x*T-1,c.y*T-3,0,1)]);
  const sh=(x,y,r)=>{if(look)return;if(live)return lampSpot(cx,x,y,r>8?r:r*.9);cx.fillStyle='rgba(20,12,40,.28)';cx.beginPath();cx.ellipse(x,y,r,r*.4,0,0,7);cx.fill()};
  for(const e of ents){if(e.tank)L.push([e.py,()=>{const n=e.tk||'tank',p=ART.pos[n],f=footAt(n,99);if(f)sh(e.px+f.g[0].c,e.py-2-p[3]+f.bot-1,f.g[0].w/2);else sh(e.px+p[2]/2,e.py-2,p[2]/2);sp(cx,n,e.px,e.py-2-p[3])}]);else if(e.force){L.push([e.fy,()=>{look||aura(e,t,0);const bn='b_'+e.force+'_down',bp=ART.pos[bn];if(!feetShadow(sh,bn,e.fx-bp[2]/2,e.fy+1-bp[3],0))sh(e.fx,e.fy-1,8);sp(cx,bn,e.fx-bp[2]/2,e.fy+1-bp[3]);look||aura(e,t,1)}])}
-  else L.push([e.fy,()=>{{const n0=e.s+'_'+e.d;if(!ART.pos[n0]||!feetShadow(sh,n0,e.fx-9,e.fy+1-ART.pos[n0][3],e.flip))sh(e.fx,e.fy-1,7)}const mv=e.to||e.walking,ph=(t/170|0)%4,n=mv&&!reduce&&ph%2?(e.d=='side'?(ART.pos[e.s+'_step']?e.s+'_step':0):(ART.pos[e.s+'_'+e.d+((ph>>1)+1)]?e.s+'_'+e.d+((ph>>1)+1):0))||e.s+'_'+e.d:e.s+'_'+e.d;sp(cx,n,e.fx-9,e.fy+1-ART.pos[n][3]-(mv&&!reduce?(e.walking?(n!=e.s+'_'+e.d?.5:0):Math.abs(Math.sin(t/75))*1.6):0),e.flip)}])}
+  else L.push([e.fy,()=>{{const n0=e.s+'_'+e.d;if(!ART.pos[n0]||!feetShadow(sh,n0,e.fx-9,e.fy+1-ART.pos[n0][3],e.flip))sh(e.fx,e.fy-1,7)}const mv=e.to||e.walking,ph=(t/170|0)%4,n=mv&&!reduce&&ph%2?(e.d=='side'?(ART.pos[e.s+'_step']?e.s+'_step':0):(ART.pos[e.s+'_'+e.d+((ph>>1)+1)]?e.s+'_'+e.d+((ph>>1)+1):0))||e.s+'_'+e.d:e.s+'_'+e.d;sp(cx,n,snap(e.fx)-9,snap(e.fy)+1-ART.pos[n][3]-(mv&&!reduce?(e.walking?(n!=e.s+'_'+e.d?.5:0):Math.abs(Math.sin(t/75))*1.6):0),e.flip)}])}
  L.push([S.y,()=>{const st=walk?[1,0,2,0][(walk|0)%4]:0,d=S.dir=='left'||S.dir=='right'?'side':S.dir;{const n0=`hero_${d}_0`,p0=ART.pos[n0];if(!p0||!feetShadow(sh,n0,S.x-9+(p0.ox||0),S.y-25+(p0.oy||0),S.dir=='left',7))sh(S.x,S.y-1,7)}const bob=walk&&(d=='side'?st==0:st!=0)?.5:0;   /* the body rises half a game pixel while one foot is in the air (2026-12-21) */
- sp(cx,`hero_${d}_${st}`,S.x-9,S.y-25-bob,S.dir=='left')}]);
+ sp(cx,`hero_${d}_${st}`,snap(S.x)-9,snap(S.y)-25-bob,S.dir=='left')}]);
  if(live)hazeStrips(L,()=>look,cym,H);if(live&&BURN[S.area])for(const o of m.obj){const b=fireBurns(o[0]);if(b?.smoke)L.push([o[3]+.3,()=>{if(!look)fireSmoke(cx,o[1]+b.x,o[2]+b.y,b.smoke,b.bare)}])}L.sort((a,b)=>a[0]-b[0]);if(live){look=1;for(const l of L)l[1]();look=0;K.i=0;LM=lamplight(m,K,cxm,cym,W,H);LM.ground(cx);wetDraw(cx,m,K,cxm,cym,W,H);hazePaint(m,cxm,cym,W,H)}/* a place narrower than the window: nothing shows past its edges */const cut=mw<W;if(cut){cx.save();cx.beginPath();cx.rect(0,-999,mw,mh+1998);cx.clip()}for(const l of L)l[1]();if(live)LM.math(cx);if(cut)cx.restore();
  if(!live&&((S.flags.nov4&&S.area=='budapest')||A().night)){cx.fillStyle=A().night?'rgba(14,12,58,.36)':'rgba(14,12,58,.52)';cx.fillRect(cxm,cym,W,H);cx.globalCompositeOperation='lighter';for(const o of m.obj)if(o[0]=='flood'){const g=cx.createRadialGradient(o[1]+13,o[2]+22,4,o[1]+13,o[2]+50,66);g.addColorStop(0,'rgba(255,240,180,.55)');g.addColorStop(1,'rgba(255,230,150,0)');cx.fillStyle=g;cx.fillRect(o[1]-54,o[2]-16,134,134)}else if(o[0]=='oillamp'){const g=cx.createRadialGradient(o[1]+23,o[2]+8,3,o[1]+23,o[2]+8,78);g.addColorStop(0,'rgba(255,214,130,.75)');g.addColorStop(.5,'rgba(255,170,80,.28)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(o[1]-60,o[2]-72,166,166)}else if(o[0]=='lamp'){const g=cx.createRadialGradient(o[1]+8,o[2]+7,2,o[1]+8,o[2]+7,38);g.addColorStop(0,'rgba(255,200,110,.5)');g.addColorStop(1,'rgba(255,170,80,0)');cx.fillStyle=g;cx.fillRect(o[1]-32,o[2]-34,80,80)}cx.globalCompositeOperation='source-over'}
  if(!busy||(soft&&!adv)){let n=near();if(n)seen={n,t,e:ents};else if(seen&&seen.e==ents&&t-seen.t<160&&seen.n.s)n=seen.n;const b=reduce?0:Math.sin(t/160)*1.5;if(n){const hy=n.fy?headY(n):null,px=n.fx??(n.x!=null?n.x*T+8:S.x),py=hy!=null?Math.min(n.fy-30,hy-7):n.fy?n.fy-30:(n.y!=null?n.y*T-6:S.y-32);cx.fillStyle='#1c1426';cx.fillRect(px-5,py-9+b,11,12);cx.fillStyle='#ffd24a';cx.fillRect(px-4,py-8+b,9,10);cx.fillStyle='#1c1426';cx.fillRect(px,py-7+b,2,5);cx.fillRect(px,py-1+b,2,2)}
