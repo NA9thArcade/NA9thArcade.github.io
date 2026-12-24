@@ -230,9 +230,10 @@ label{display:block;font-weight:700;margin:10px 0 4px}input,.sheet textarea{widt
    t: recall | sequence | source | explain      b: which battle it belongs to
    o: answer choices    order: items in correct order with dates    why: explanation shown after every answer */
 /* The version number on the title screen. See CHANGELOG.md for when to raise which number. TEST marks the private copy; the student site turns it off */
-const VERSION='4.2.2',TEST=false;
+const VERSION='4.2.3',TEST=false;
 /* Update history on the title page, newest first. Students read this, so keep it short, say what they will notice, and give away no surprises. CHANGELOG.md has the details */
 const HISTORY=[
+ ['4.2.3','December 24, 2026','Somebody nearby sets off on a walk every 5 to 15 seconds, and it is somebody else each time.'],
  ['4.2.2','December 24, 2026','With the Old TV effect on, thin lines no longer flicker as you walk past them.'],
  ['4.2.1','December 24, 2026','The towers behind Shenzhen’s main street are full size as well.'],
  ['4.2','December 23, 2026','The Kremlin, parliaments, cathedrals and museums now stand taller than the houses around them. Walk up to one and the view tilts up to show its roof. Shenzhen in 1984 has full-size towers too.'],
@@ -1705,7 +1706,7 @@ async function startLevel(n){camT=0;ahead(n);need(['sheet:common','sheet:l'+n],1
 /* ---------- world ---------- */
 let soft=false,seen=null,ents=[],chests=[],keys={},pad={},t0=0,walk=0,parts=[],last=[-1,-1],anim=0;
 const A=()=>AREAS[S.area], M=()=>ART.maps[A().map||S.area];
-function spawn(){ents=A().npcs().map(e=>({...e,fx:e.px??e.x*T+8,fy:e.py??e.y*T+14})).map(e=>({...e,hx:e.fx,hy:e.fy}));for(const e of ents)if(e.s&&!e.force&&!e.tank){e.mob=!e.stay&&!!(ART.pos[e.s+'_step']&&ART.pos[e.s+'_down']&&ART.pos[e.s+'_up']);e.home=[e.fx,e.fy];e.next=10+Math.random()*35;e.group=ents.filter(o=>o!=e&&o.s&&!o.force&&!o.tank&&Math.hypot(o.fx-e.fx,o.fy-e.fy)<40).length>=2;if(e.d=='side')e.stroll={w:.4+Math.random()*2.2,n:e.mob&&!isGoal(e)?1+(Math.random()*5|0):0,dx:e.flip?-1:1,dy:0}}chests=A().chests.map(([,x,y],i)=>({box:'bx_'+LOOT[S.area][0],loot:LOOT[S.area][i+1],x,y,id:S.area+i}));hudUpdate()}
+function spawn(){turn=5+Math.random()*10;lastOff=null;ents=A().npcs().map(e=>({...e,fx:e.px??e.x*T+8,fy:e.py??e.y*T+14})).map(e=>({...e,hx:e.fx,hy:e.fy}));for(const e of ents)if(e.s&&!e.force&&!e.tank){e.mob=!e.stay&&!!(ART.pos[e.s+'_step']&&ART.pos[e.s+'_down']&&ART.pos[e.s+'_up']);e.home=[e.fx,e.fy];e.next=0;e.group=ents.filter(o=>o!=e&&o.s&&!o.force&&!o.tank&&Math.hypot(o.fx-e.fx,o.fy-e.fy)<40).length>=2;if(e.d=='side')e.stroll={w:.4+Math.random()*2.2,n:e.mob&&!isGoal(e)?1+(Math.random()*5|0):0,dx:e.flip?-1:1,dy:0}}chests=A().chests.map(([,x,y],i)=>({box:'bx_'+LOOT[S.area][0],loot:LOOT[S.area][i+1],x,y,id:S.area+i}));hudUpdate()}
 /* a battle begins at the edge of the rings round the boss, from any side, and not before (Scott, 2026-12-23: "such a wide radius that it's impossible to explore the room"). Only where the boss
    stands in the one way forward is there a line across it as well (the Berlin Wall, Warsaw's street, the Kremlin gate, the bridge in Budapest). test_reach.py looks after this */
 function atBoss(x,y,id){const e=ents.find(e=>e.force==id);return !!e&&Math.hypot((x*T+8-e.fx)/38,(y*T+14-e.fy)/30)<1}
@@ -1728,8 +1729,8 @@ function bump(dt,dx,dy,nx,ny){for(const e of ents){if(e.tank||e.force||e.to||e.o
 /* People walk (Scott, 2026-12-21): "Any NPC facing sideways should walk 1-5 steps and then face forward 65% of the time or away from the screen 35% of the
    time. No stationary NPC should be facing the side. NPCs who can move should randomly start walking every 30-60 seconds in any direction for 1-5 steps
    unless they run into something." A short while after the player arrives, everyone placed in side view walks one to five steps (a step is a tile) the
-   way they face, then turns to face the screen (65 in 100) or away from it (35 in 100). Then, every 10 to 45 seconds, each one who can walk sets off
-   again, up, down, left or right, one to five steps, never more than five steps from where they were placed; people standing in a group (an audience,
+   way they face, then turns to face the screen (65 in 100) or away from it (35 in 100). Then they walk in turn (see wander() below):
+   up, down, left or right, one to five steps, never more than five steps from where they were placed; people standing in a group (an audience,
    a crowd, a queue: two others within two and a half steps when the place opens) keep the scene and do not set off again, and nor does the person
    the gold arrow points to (Khrushchev stays at his podium). Anyone who bumps into the historian,
    another person or anything solid stops at once and faces the screen. A walk is cut short rather than end where a building, a lamp, a tree or
@@ -1750,18 +1751,24 @@ function stroll(e,dt){const s=e.stroll;if(s.w>0){s.w-=dt;return}
   if(dx){e.d='side';e.flip=dx<0}else e.d=dy>0?'down':'up'}
  if(s.left<=0)return halt(e,s.bump);const m=Math.min(s.left,30*dt),nx=e.fx+s.dx*m,ny=e.fy+s.dy*m;if(blockedAt(e,nx+s.dx*2,ny+s.dy*2))return halt(e,true);e.fx=nx;e.fy=ny;s.left-=m;e.walking=1;if(s.left<=0)halt(e,s.bump)}
 const isGoal=(e,g=A().goal())=>{const x=e.home?e.home[0]:e.hx,y=e.home?e.home[1]:e.hy;return Math.abs(x-(g[0]*T+8))<12&&Math.abs(y-(g[1]*T+14))<12};   /* the person the gold arrow points to, by where they were placed: the arrow follows them */
-function wander(e,dt){if(!e.mob||e.group||e.stroll||e.to)return;if((e.next-=dt)>0)return;e.next=10+Math.random()*35;if(isGoal(e))return;
- const [dx,dy]=[[1,0],[-1,0],[0,1],[0,-1]][Math.random()*4|0];e.stroll={w:0,n:1+(Math.random()*5|0),dx,dy}}
+/* one person sets off, and 5 to 15 seconds later that walk sets off somebody else (Scott, 2026-12-24): never the same person twice running, unless nobody else there can walk (then every 10 to 45).
+   People whom the player can see go first, so that every turn is a walk that is seen, and only someone with room for a step is chosen. e.next: how long someone still rests after a conversation */
+let turn=9,lastOff=null;
+const inView=e=>{const m=M(),mw=m.w*T,mh=m.h*T,x=mw<=W?(mw-W)/2:Math.max(0,Math.min(mw-W,S.x-W/2)),y=mh<=H?(mh-H)/2:Math.max(0,Math.min(mh-H,S.y-12-H/2));return e.fx>x+8&&e.fx<x+W-8&&e.fy>y+24&&e.fy<y+H-4};
+const ways=e=>[[1,0],[-1,0],[0,1],[0,-1]].filter(([dx,dy])=>{const x=e.fx+dx*T,y=e.fy+dy*T;return Math.max(Math.abs(x-e.home[0]),Math.abs(y-e.home[1]))<=LEASH+1&&![3,9,T].some(k=>blockedAt(e,e.fx+dx*k,e.fy+dy*k))&&!coveredAt(e,x,y)});
+function wander(dt){for(const e of ents)if(e.next>0)e.next-=dt;if((turn-=dt)>0)return;
+ const any=a=>a[Math.random()*a.length|0],all=ents.filter(e=>e.mob&&!e.group&&!e.stroll&&!e.to&&!(e.next>0)&&!isGoal(e)&&ways(e).length),others=all.filter(e=>e!=lastOff),seen=others.filter(inView),e=any(seen.length?seen:others.length?others:all);
+ if(!e){turn=1;return}turn=e==lastOff?10+Math.random()*35:5+Math.random()*10;lastOff=e;const [dx,dy]=any(ways(e));e.stroll={w:0,n:1+(Math.random()*5|0),dx,dy}}
 function unside(e){if(e.d=='side'&&e.s&&!e.force&&!e.tank&&!e.stroll&&ART.pos[e.s+'_down']){e.d=Math.random()<.65?'down':'up';e.flip=false}}    /* nobody stands still sideways */
 function halt(e,bumped){e.stroll=null;e.walking=0;e.bumped=bumped;e.d=bumped||Math.random()<.65?'down':'up';e.flip=false;e.hx=e.fx;e.hy=e.fy}
-function crowd(dt){for(const e of ents){if(!busy)wander(e,dt);if(e.stroll&&!e.to)stroll(e,dt);if(e.pass>0)e.pass-=dt;e.gap=(e.gap??9)+dt;if(e.gap>6)e.n=0;if(e.to){const x=e.to[0]-e.fx,y=e.to[1]-e.fy,d=Math.hypot(x,y),m=64*dt;if(d<=m){[e.fx,e.fy]=e.to;e.to=null;if(e.f0!=null){e.d=e.d0;e.flip=e.f0;e.d0=e.f0=undefined}unside(e)}else{e.fx+=x/d*m;e.fy+=y/d*m}}e.over=!!e.to||meets(e,S.x,S.y)}
+function crowd(dt){if(!busy)wander(dt);for(const e of ents){if(e.stroll&&!e.to)stroll(e,dt);if(e.pass>0)e.pass-=dt;e.gap=(e.gap??9)+dt;if(e.gap>6)e.n=0;if(e.to){const x=e.to[0]-e.fx,y=e.to[1]-e.fy,d=Math.hypot(x,y),m=64*dt;if(d<=m){[e.fx,e.fy]=e.to;e.to=null;if(e.f0!=null){e.d=e.d0;e.flip=e.f0;e.d0=e.f0=undefined}unside(e)}else{e.fx+=x/d*m;e.fy+=y/d*m}}e.over=!!e.to||meets(e,S.x,S.y)}
  if(!can(S.x,S.y))for(let r=2;r<60;r+=2)for(let k=0;k<16;k++){const x=S.x+Math.cos(k*Math.PI/8)*r,y=S.y+Math.sin(k*Math.PI/8)*r;if(can(x,y)){S.x=x;S.y=y;return}}}
 /* the top of what is drawn, in game pixels above the feet: the markers sit above it, never on a face (Scott, 2026-12-21: his figures are taller than the old ones) */
 const VTOP={};function vtop(n){if(n in VTOP)return VTOP[n];const p=ART.pos[n];if(!p)return VTOP[n]=0;const k=ART.k,I=sheetOf(p);if(!I)return 0;const c=el('canvas');c.width=p[2]*k;c.height=p[3]*k;const g=c.getContext('2d');g.drawImage(I,p[0]*k,p[1]*k,p[2]*k,p[3]*k,0,0,c.width,c.height);let d;try{d=g.getImageData(0,0,c.width,c.height).data}catch(e){return VTOP[n]=0}let r=0;out:for(;r<c.height;r++)for(let x=0;x<c.width;x++)if(d[(r*c.width+x)*4+3]>60)break out;return VTOP[n]=r/k+(p.oy||0)}
 function headY(e){if(e.tank)return null;const n=e.force?'b_'+e.force+'_down':e.s&&ART.pos[e.s+'_'+e.d]?e.s+'_'+e.d:null;if(!n)return null;return e.fy+1-ART.pos[n][3]+vtop(n)}
 function near(){const d={up:[0,-14],down:[0,12],left:[-14,-2],right:[14,-2]}[S.dir],px=S.x+d[0],py=S.y-3+d[1];let best=null,bd=19;for(const e of ents)if(e.say){const q=Math.hypot(e.fx-px,(e.fy-4)-py);if(q<bd){bd=q;best=e}}if(best)return best;const tx=px/T|0,ty=(py+(S.dir=='up'?2:0))/T|0;const c=chests.find(c=>c.x==tx&&c.y==ty);if(c)return c;const l=A().look.find(l=>ty>=l[1]-1&&ty<=l[1]&&tx>=l[0]&&tx<l[0]+l[2]&&S.dir=='up');return l?{look:l[3]}:null}
 async function act(){if(mode!='map'||busy)return;const e=near();if(!e)return;busy=true;keys={};pad={};
- if(e.say){e.n=0;e.gap=9;e.stroll=null;e.walking=0;const ox=S.x-e.fx,oy=S.y-e.fy;if(!e.s.startsWith('khr')||S.area!='hall'){e.d=Math.abs(ox)>Math.abs(oy)?'side':(oy>0?'down':'up');e.flip=ox<0}await e.say();unside(e);e.next=10+Math.random()*35}
+ if(e.say){e.n=0;e.gap=9;e.stroll=null;e.walking=0;const ox=S.x-e.fx,oy=S.y-e.fy;if(!e.s.startsWith('khr')||S.area!='hall'){e.d=Math.abs(ox)>Math.abs(oy)?'side':(oy>0?'down':'up');e.flip=ox<0}await e.say();unside(e);e.next=10}
  else if(e.look)await say([0,e.look]);
  else if(S.flags[e.id])await say([0,'You have already looked in here.']);
  else{S.flags[e.id]=1;const [k,n,txt,im]=e.loot;sfx(k=='none'?'talk':'heal');if(k=='food')S.food.push(n);else if(k!='none')S[k]++;await say([n,txt,'it_'+im],...(KIND[k]&&!S.told?.[k]?[[n,KIND[k],'it_'+im]]:[]));(S.told??={})[k]=1}
